@@ -11,7 +11,9 @@ import {
   addEdge,
   Node,
   Edge,
-  Connection
+  Connection,
+  BackgroundVariant,
+  PanelPosition
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 
@@ -125,16 +127,16 @@ const EditorCanvas = ({
         nodeTypes={nodeTypes}
         fitView
         snapToGrid={showGrid}
-        defaultZoom={zoomLevel / 100}
+        defaultViewport={{ x: 0, y: 0, zoom: zoomLevel / 100 }}
         maxZoom={5}
         minZoom={0.1}
         proOptions={{ hideAttribution: true }}
         className="bg-transparent"
       >
-        {showGrid && <Background gap={20} color="#e0e0e0" variant="dots" />}
+        {showGrid && <Background gap={20} color="#e0e0e0" variant={BackgroundVariant.DOTS} />}
         
         {canvasElements.length === 0 && (
-          <Panel position="center" className="pointer-events-none">
+          <Panel position={PanelPosition.CENTER} className="pointer-events-none">
             <div className="bg-white rounded-xl shadow-lg p-8 max-w-md text-center border border-gray-100 pointer-events-auto">
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-full p-4 inline-flex mb-4">
                 <div className="h-8 w-8 text-blue-500 flex items-center justify-center">
