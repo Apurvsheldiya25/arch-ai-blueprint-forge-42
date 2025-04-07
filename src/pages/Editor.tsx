@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,8 @@ import {
   MoreVertical, Share, Download, Upload, Play, Github, Grid, 
   CloudLightning, Zap, Maximize, Move, Square, Circle, CornerDownRight,
   Type, Image, Lock, Unlock, Hand, Copy, Layers, Trash2, Search,
-  PanelLeft, Eye, EyeOff, Sidebar, X, Check, ArrowUp, ArrowDown, Plus
+  PanelLeft, Eye, EyeOff, Sidebar, X, Check, ArrowUp, ArrowDown, Plus,
+  AlertTriangle, LayoutGrid
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { 
@@ -29,6 +31,7 @@ import ElementProperties from "@/components/editor/ElementProperties";
 import ComponentsPanel from "@/components/editor/ComponentsPanel";
 import CanvasControls from "@/components/editor/CanvasControls";
 import MiniMap from "@/components/editor/MiniMap";
+import AIAnalysisPanel from "@/components/editor/AIAnalysisPanel"; 
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +57,7 @@ const Editor = () => {
   const [isPanelDragging, setIsPanelDragging] = useState(false);
   const [isAIGenerating, setIsAIGenerating] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
+  const [aiAnalysisPanelOpen, setAIAnalysisPanelOpen] = useState(false);
   
   useEffect(() => {
     if (canvasElements.length > 0 && (historySteps.length === 0 || JSON.stringify(canvasElements) !== JSON.stringify(historySteps[historyIndex]))) {
@@ -123,8 +127,8 @@ const Editor = () => {
   const handleCanvasClick = (e: React.MouseEvent) => {
     if (currentTool !== "select" && currentTool !== "hand" && canvasRef.current) {
       const rect = canvasRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) - viewPosition.x;
-      const y = (e.clientY - rect.top) - viewPosition.y;
+      const x = (e.clientX - rect.left - viewPosition.x) / (zoomLevel / 100);
+      const y = (e.clientY - rect.top - viewPosition.y) / (zoomLevel / 100);
 
       const newElement = {
         id: `element-${Date.now()}`,
@@ -160,8 +164,8 @@ const Editor = () => {
     e.preventDefault();
     if (canvasRef.current) {
       const rect = canvasRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) - viewPosition.x;
-      const y = (e.clientY - rect.top) - viewPosition.y;
+      const x = ((e.clientX - rect.left) - viewPosition.x) / (zoomLevel / 100);
+      const y = ((e.clientY - rect.top) - viewPosition.y) / (zoomLevel / 100);
       
       try {
         const data = JSON.parse(e.dataTransfer.getData("application/json"));
@@ -302,6 +306,34 @@ const Editor = () => {
       });
     }, 2000);
   };
+  
+  const updateElementWithOptimizations = (elementId: string, optimizations: any) => {
+    setCanvasElements(elements =>
+      elements.map(el => 
+        el.id === elementId 
+          ? { 
+              ...el, 
+              optimizations: el.optimizations ? [...el.optimizations, optimizations] : [optimizations],
+              issues: el.issues ? el.issues.filter((i: any) => i.type !== optimizations.type) : []
+            }
+          : el
+      )
+    );
+    
+    if (selectedElement && selectedElement.id === elementId) {
+      setSelectedElement(prev => ({
+        ...prev,
+        optimizations: prev.optimizations ? [...prev.optimizations, optimizations] : [optimizations],
+        issues: prev.issues ? prev.issues.filter((i: any) => i.type !== optimizations.type) : []
+      }));
+    }
+    
+    toast({
+      title: "Optimization applied",
+      description: `The recommended changes have been applied to the element.`,
+      className: "bg-gradient-to-r from-green-50 to-emerald-50 text-green-800 border-green-200",
+    });
+  };
 
   const cloudComponents = [
     { type: "compute", label: "EC2", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
@@ -400,10 +432,30 @@ const Editor = () => {
             </Tooltip>
           </div>
 
-          <Button variant="ghost" size="sm" className="h-9 rounded-full border" onClick={() => setShowGrid(!showGrid)}>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="h-9 rounded-full border"
+            onClick={() => setShowGrid(!showGrid)}
+          >
             {showGrid ? <Eye className="h-4 w-4 mr-2" /> : <EyeOff className="h-4 w-4 mr-2" />}
             Grid
           </Button>
+          
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="h-9 rounded-full border px-3 flex items-center gap-1.5"
+                onClick={() => setAIAnalysisPanelOpen(true)}
+              >
+                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                <span className="font-medium">3</span> <span className="text-gray-500">Issues</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>View AI-detected issues</TooltipContent>
+          </Tooltip>
           
           <Tooltip>
             <TooltipTrigger asChild>
@@ -440,7 +492,7 @@ const Editor = () => {
         </div>
       </div>
 
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden relative">
         {leftPanelCollapsed && (
           <div
             className="absolute top-1/2 left-2 z-10 transform -translate-y-1/2 bg-white rounded-full shadow-lg cursor-pointer hover:shadow-md transition-shadow"
@@ -452,7 +504,7 @@ const Editor = () => {
 
         <div 
           className={cn(
-            "bg-white border-r border-gray-200 transition-all duration-300 ease-in-out",
+            "bg-white border-r border-gray-200 transition-all duration-300 ease-in-out z-20",
             leftPanelCollapsed ? "w-0 opacity-0" : "w-72 opacity-100"
           )}
         >
@@ -532,6 +584,12 @@ const Editor = () => {
                             label="Image" 
                             active={currentTool === "image"}
                             onClick={() => setCurrentTool("image")}
+                          />
+                          <ComponentsPanelItem 
+                            icon={<LayoutGrid className="h-5 w-5" />} 
+                            label="Group" 
+                            active={currentTool === "group"}
+                            onClick={() => setCurrentTool("group")}
                           />
                         </div>
                       </div>
@@ -664,7 +722,7 @@ const Editor = () => {
 
         <div 
           className={cn(
-            "bg-white border-l border-gray-200 transition-all duration-300 ease-in-out",
+            "bg-white border-l border-gray-200 transition-all duration-300 ease-in-out z-20",
             rightPanelCollapsed ? "w-0 opacity-0" : "w-72 opacity-100"
           )}
         >
@@ -705,6 +763,14 @@ const Editor = () => {
           )}
         </div>
       </div>
+      
+      {/* AI Analysis Panel */}
+      <AIAnalysisPanel 
+        isOpen={aiAnalysisPanelOpen} 
+        onClose={() => setAIAnalysisPanelOpen(false)}
+        canvasElements={canvasElements}
+        updateElementWithOptimizations={updateElementWithOptimizations}
+      />
     </div>
   );
 };

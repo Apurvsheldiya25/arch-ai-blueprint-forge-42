@@ -2,8 +2,9 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Move, Hand, ZoomIn, ZoomOut, Maximize, Grid3X3, Layers } from 'lucide-react';
+import { Move, Hand, ZoomIn, ZoomOut, Maximize, Grid3X3, Layers, Play, Download, Magic, Share } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 interface CanvasControlsProps {
   currentTool: string;
@@ -29,7 +30,7 @@ const CanvasControls = ({
   setShowGrid
 }: CanvasControlsProps) => {
   return (
-    <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white border border-gray-200 rounded-full shadow-lg flex items-center z-10 p-1.5">
+    <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-white border border-gray-200 rounded-full shadow-lg flex items-center z-10 p-1.5">
       <div className="flex items-center rounded-full bg-gray-50">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -66,7 +67,7 @@ const CanvasControls = ({
         </Tooltip>
       </div>
       
-      <span className="h-4 w-px bg-gray-200 mx-2"></span>
+      <Separator orientation="vertical" className="mx-2 h-4" />
       
       <div className="flex items-center">
         <Tooltip>
@@ -100,7 +101,7 @@ const CanvasControls = ({
         </Tooltip>
       </div>
       
-      <span className="h-4 w-px bg-gray-200 mx-2"></span>
+      <Separator orientation="vertical" className="mx-2 h-4" />
       
       <div className="flex items-center">
         <Tooltip>
@@ -148,6 +149,49 @@ const CanvasControls = ({
             </Button>
           </TooltipTrigger>
           <TooltipContent>Layers</TooltipContent>
+        </Tooltip>
+      </div>
+      
+      <Separator orientation="vertical" className="mx-2 h-4" />
+      
+      <div className="flex items-center">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button 
+              variant="ghost"
+              size="icon" 
+              className="rounded-full h-8 w-8"
+            >
+              <Share className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Share</TooltipContent>
+        </Tooltip>
+        
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button 
+              variant="ghost"
+              size="icon" 
+              className="rounded-full h-8 w-8"
+            >
+              <Download className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Export</TooltipContent>
+        </Tooltip>
+        
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost" 
+              className="rounded-full flex items-center px-3 h-8 bg-gradient-to-r from-blue-500 to-indigo-500 text-white hover:from-blue-600 hover:to-indigo-600"
+            >
+              <Magic className="h-3.5 w-3.5 mr-2" />
+              <span className="text-xs font-medium">AI Analyze</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Analyze architecture with AI</TooltipContent>
         </Tooltip>
       </div>
     </div>
