@@ -38,8 +38,10 @@ const EditorCanvas = ({
   return (
     <div 
       className={cn(
-        "flex-1 relative overflow-hidden",
-        showGrid ? "bg-[#f8fafc] bg-[radial-gradient(#e0e0e0_1px,transparent_1px)] [background-size:20px_20px]" : "bg-[#f8fafc]"
+        "flex-1 relative overflow-hidden transition-colors duration-300",
+        showGrid 
+          ? "bg-white bg-[radial-gradient(#e0e0e0_1px,transparent_1px)] [background-size:20px_20px]" 
+          : "bg-white"
       )}
       onMouseDown={handleCanvasMouseDown}
       onMouseMove={handleCanvasMouseMove}
@@ -67,7 +69,7 @@ const EditorCanvas = ({
               "absolute border shadow-sm rounded-md bg-white cursor-move transform transition-all duration-200 ease-in-out",
               selectedElement?.id === element.id 
                 ? 'ring-2 ring-blue-500 shadow-md' 
-                : 'hover:shadow-md hover:ring-1 hover:ring-blue-200'
+                : 'hover:shadow-md hover:ring-1 hover:ring-blue-200 hover:scale-[1.02]'
             )}
             style={{
               left: `${element.x}px`,
@@ -92,7 +94,18 @@ const EditorCanvas = ({
               {element.type === "service" && <Grid className="h-8 w-8 mb-1" />}
               {element.type === "messaging" && <CornerDownRight className="h-8 w-8 mb-1" />}
               {element.type === "text" && <span className="text-black text-center">{element.label}</span>}
-              {element.type !== "text" && <span className="text-xs text-gray-700">{element.label}</span>}
+              {element.type !== "text" && <span className="text-xs text-gray-700 font-medium mt-1">{element.label}</span>}
+              
+              {selectedElement?.id === element.id && (
+                <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 flex gap-1 bg-white shadow-md rounded-md px-1.5 py-1 border border-gray-100 animate-fade-in">
+                  <button className="p-1 rounded-md hover:bg-gray-100">
+                    <Square className="h-3 w-3 text-gray-500" />
+                  </button>
+                  <button className="p-1 rounded-md hover:bg-gray-100">
+                    <Circle className="h-3 w-3 text-gray-500" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         ))}
@@ -101,7 +114,7 @@ const EditorCanvas = ({
         {canvasElements.length === 0 && (
           <div className="flex items-center justify-center h-screen w-screen">
             <div className="bg-white rounded-xl shadow-lg p-8 max-w-md text-center border border-gray-100">
-              <div className="bg-blue-50 rounded-full p-3 inline-flex mb-4">
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-full p-4 inline-flex mb-4">
                 <CloudLightning className="h-8 w-8 text-blue-500" />
               </div>
               <h2 className="text-xl font-medium mb-2">Start Building Your Architecture</h2>

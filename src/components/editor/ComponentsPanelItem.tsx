@@ -16,20 +16,29 @@ const ComponentsPanelItem = ({ icon, label, active = false, onClick }: Component
       <TooltipTrigger asChild>
         <div 
           className={cn(
-            "flex flex-col items-center justify-center py-2 px-1 rounded-lg cursor-pointer transition-all duration-200",
+            "flex flex-col items-center justify-center py-2.5 px-1.5 rounded-lg cursor-pointer transition-all duration-200",
             active 
-              ? "bg-blue-50 text-blue-600 shadow-sm" 
-              : "hover:bg-gray-100"
+              ? "bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-600 shadow-sm border border-blue-100" 
+              : "hover:bg-gray-50 hover:scale-105 hover:shadow-sm"
           )}
           onClick={onClick}
         >
-          <div className="mb-1">
+          <div className={cn(
+            "mb-1.5 transition-transform duration-200", 
+            active ? "scale-110" : "",
+            active ? "text-blue-600" : "text-gray-600"
+          )}>
             {icon}
           </div>
-          <span className="text-xs">{label}</span>
+          <span className={cn(
+            "text-xs font-medium", 
+            active ? "text-blue-600" : "text-gray-600"
+          )}>
+            {label}
+          </span>
         </div>
       </TooltipTrigger>
-      <TooltipContent>
+      <TooltipContent side="right" className="bg-gray-900 text-white border-none shadow-lg">
         <p>{label}</p>
       </TooltipContent>
     </Tooltip>
