@@ -1,4 +1,6 @@
 
+import { Link } from "react-router-dom";
+
 const Signup = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
@@ -55,8 +57,8 @@ const Signup = () => {
           <div className="flex items-center">
             <input id="terms" type="checkbox" className="h-4 w-4 rounded border-gray-300" />
             <label htmlFor="terms" className="ml-2 text-sm text-gray-600">
-              I agree to the <a href="/terms" className="text-blue-600 hover:text-blue-500">Terms of Service</a> and{" "}
-              <a href="/privacy" className="text-blue-600 hover:text-blue-500">Privacy Policy</a>
+              I agree to the <Link to="/terms" className="text-blue-600 hover:text-blue-500">Terms of Service</Link> and{" "}
+              <Link to="/privacy" className="text-blue-600 hover:text-blue-500">Privacy Policy</Link>
             </label>
           </div>
           <button
@@ -68,7 +70,7 @@ const Signup = () => {
         </form>
         <div className="mt-6 text-center text-sm">
           <span className="text-gray-600">Already have an account?</span>{" "}
-          <a href="/login" className="text-blue-600 hover:text-blue-500">Log in</a>
+          <Link to="/login" className="text-blue-600 hover:text-blue-500">Log in</Link>
         </div>
       </div>
     </div>

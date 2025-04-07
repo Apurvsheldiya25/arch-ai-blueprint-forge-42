@@ -1,4 +1,6 @@
 
+import { Link } from "react-router-dom";
+
 const Login = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
@@ -28,7 +30,7 @@ const Login = () => {
               <input id="remember" type="checkbox" className="h-4 w-4 rounded border-gray-300" />
               <label htmlFor="remember" className="ml-2 text-sm text-gray-600">Remember me</label>
             </div>
-            <a href="/forgot-password" className="text-sm text-blue-600 hover:text-blue-500">Forgot password?</a>
+            <Link to="/forgot-password" className="text-sm text-blue-600 hover:text-blue-500">Forgot password?</Link>
           </div>
           <button
             type="submit"
@@ -39,7 +41,7 @@ const Login = () => {
         </form>
         <div className="mt-6 text-center text-sm">
           <span className="text-gray-600">Don't have an account?</span>{" "}
-          <a href="/signup" className="text-blue-600 hover:text-blue-500">Sign up</a>
+          <Link to="/signup" className="text-blue-600 hover:text-blue-500">Sign up</Link>
         </div>
       </div>
     </div>

@@ -34,24 +34,20 @@ const NavigationBar = () => {
           <NavigationMenu>
             <NavigationMenuList>
               <NavigationMenuItem>
-                <Link to="/dashboard">
-                  <NavigationMenuLink className={cn(
-                    navigationMenuTriggerStyle(),
-                    isActive("/dashboard") && "bg-accent text-accent-foreground"
-                  )}>
-                    Dashboard
-                  </NavigationMenuLink>
-                </Link>
+                <NavigationMenuLink asChild className={cn(
+                  navigationMenuTriggerStyle(),
+                  isActive("/dashboard") && "bg-accent text-accent-foreground"
+                )}>
+                  <Link to="/dashboard">Dashboard</Link>
+                </NavigationMenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <Link to="/editor">
-                  <NavigationMenuLink className={cn(
-                    navigationMenuTriggerStyle(),
-                    isActive("/editor") && "bg-accent text-accent-foreground"
-                  )}>
-                    Editor
-                  </NavigationMenuLink>
-                </Link>
+                <NavigationMenuLink asChild className={cn(
+                  navigationMenuTriggerStyle(),
+                  isActive("/editor") && "bg-accent text-accent-foreground"
+                )}>
+                  <Link to="/editor">Editor</Link>
+                </NavigationMenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
