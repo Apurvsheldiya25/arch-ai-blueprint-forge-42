@@ -1,5 +1,5 @@
 
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
@@ -10,16 +10,35 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import React from "react";
+import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 import { AlignJustify, X } from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
 
 const NavigationBar = () => {
   const location = useLocation();
-  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+  const navigate = useNavigate();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { toast } = useToast();
+  // Simple auth state - in a real app, this would come from authentication context
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const isActive = (path: string) => {
     return location.pathname === path;
+  };
+
+  const handleAuthenticatedLink = (e: React.MouseEvent, path: string) => {
+    e.preventDefault();
+    if (isAuthenticated) {
+      navigate(path);
+    } else {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to access this feature",
+        variant: "destructive",
+      });
+      navigate("/login");
+    }
   };
 
   return (
@@ -34,20 +53,30 @@ const NavigationBar = () => {
           <NavigationMenu>
             <NavigationMenuList>
               <NavigationMenuItem>
-                <NavigationMenuLink asChild className={cn(
-                  navigationMenuTriggerStyle(),
-                  isActive("/dashboard") && "bg-accent text-accent-foreground"
-                )}>
-                  <Link to="/dashboard">Dashboard</Link>
-                </NavigationMenuLink>
+                <a 
+                  href="/dashboard" 
+                  onClick={(e) => handleAuthenticatedLink(e, "/dashboard")}
+                  className={cn(
+                    navigationMenuTriggerStyle(),
+                    isActive("/dashboard") && "bg-accent text-accent-foreground",
+                    "cursor-pointer"
+                  )}
+                >
+                  Dashboard
+                </a>
               </NavigationMenuItem>
               <NavigationMenuItem>
-                <NavigationMenuLink asChild className={cn(
-                  navigationMenuTriggerStyle(),
-                  isActive("/editor") && "bg-accent text-accent-foreground"
-                )}>
-                  <Link to="/editor">Editor</Link>
-                </NavigationMenuLink>
+                <a 
+                  href="/editor" 
+                  onClick={(e) => handleAuthenticatedLink(e, "/editor")}
+                  className={cn(
+                    navigationMenuTriggerStyle(),
+                    isActive("/editor") && "bg-accent text-accent-foreground",
+                    "cursor-pointer"
+                  )}
+                >
+                  Editor
+                </a>
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
@@ -72,12 +101,20 @@ const NavigationBar = () => {
           </NavigationMenu>
           
           <div className="flex items-center gap-2">
-            <Button variant="outline" asChild>
-              <Link to="/login">Log In</Link>
-            </Button>
-            <Button asChild>
-              <Link to="/signup">Sign Up</Link>
-            </Button>
+            {isAuthenticated ? (
+              <Button variant="outline" onClick={() => setIsAuthenticated(false)}>
+                Log Out
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" asChild>
+                  <Link to="/login">Log In</Link>
+                </Button>
+                <Button asChild>
+                  <Link to="/signup">Sign Up</Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
         
@@ -93,26 +130,34 @@ const NavigationBar = () => {
       {isMenuOpen && (
         <div className="md:hidden container py-4 space-y-4">
           <nav className="flex flex-col space-y-2">
-            <Link 
-              to="/dashboard" 
+            <a 
+              href="/dashboard" 
+              onClick={(e) => {
+                handleAuthenticatedLink(e, "/dashboard");
+                setIsMenuOpen(false);
+              }}
               className={cn(
                 "px-4 py-2 rounded-md hover:bg-accent", 
-                isActive("/dashboard") && "bg-accent text-accent-foreground"
+                isActive("/dashboard") && "bg-accent text-accent-foreground",
+                "cursor-pointer"
               )}
-              onClick={() => setIsMenuOpen(false)}
             >
               Dashboard
-            </Link>
-            <Link 
-              to="/editor" 
+            </a>
+            <a 
+              href="/editor" 
+              onClick={(e) => {
+                handleAuthenticatedLink(e, "/editor");
+                setIsMenuOpen(false);
+              }}
               className={cn(
                 "px-4 py-2 rounded-md hover:bg-accent", 
-                isActive("/editor") && "bg-accent text-accent-foreground"
+                isActive("/editor") && "bg-accent text-accent-foreground",
+                "cursor-pointer"
               )}
-              onClick={() => setIsMenuOpen(false)}
             >
               Editor
-            </Link>
+            </a>
             <Link 
               to="/docs" 
               className="px-4 py-2 rounded-md hover:bg-accent"
@@ -128,12 +173,23 @@ const NavigationBar = () => {
               Templates
             </Link>
             <div className="pt-4 flex flex-col space-y-2">
-              <Button variant="outline" asChild>
-                <Link to="/login" onClick={() => setIsMenuOpen(false)}>Log In</Link>
-              </Button>
-              <Button asChild>
-                <Link to="/signup" onClick={() => setIsMenuOpen(false)}>Sign Up</Link>
-              </Button>
+              {isAuthenticated ? (
+                <Button variant="outline" onClick={() => {
+                  setIsAuthenticated(false);
+                  setIsMenuOpen(false);
+                }}>
+                  Log Out
+                </Button>
+              ) : (
+                <>
+                  <Button variant="outline" asChild>
+                    <Link to="/login" onClick={() => setIsMenuOpen(false)}>Log In</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link to="/signup" onClick={() => setIsMenuOpen(false)}>Sign Up</Link>
+                  </Button>
+                </>
+              )}
             </div>
           </nav>
         </div>
