@@ -1,28 +1,18 @@
 
-import { useState, useRef, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { 
   Save, Settings, Undo, Redo, ZoomIn, ZoomOut, ChevronLeft, 
-  MoreVertical, Share, Download, Upload, Play, Github, Grid, 
-  CloudLightning, Zap, Maximize, Move, Square, Circle, CornerDownRight,
-  Type, Image, Lock, Unlock, Hand, Copy, Layers, Trash2, Search,
-  PanelLeft, Eye, EyeOff, Sidebar, X, Check, ArrowUp, ArrowDown, Plus,
-  AlertTriangle, LayoutGrid
+  MoreVertical, Share, Download, Upload, Github, Grid, 
+  CloudLightning, Zap, Move, Square, Circle, CornerDownRight,
+  Type, Image, Hand, Copy, Layers, Trash2, Search,
+  PanelLeft, Eye, EyeOff, Sidebar, Check, Database
 } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuSeparator, 
-  DropdownMenuTrigger 
-} from "@/components/ui/dropdown-menu";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { Toggle } from "@/components/ui/toggle";
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
+import { ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import EditorCanvas from "@/components/editor/EditorCanvas";
@@ -35,9 +25,18 @@ import AIAnalysisPanel from "@/components/editor/AIAnalysisPanel";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuSeparator, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const Editor = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [zoomLevel, setZoomLevel] = useState(100);
   const [diagramName, setDiagramName] = useState(id === "new" ? "New Diagram" : `Cloud Architecture #${id}`);
   const { toast } = useToast();
@@ -54,7 +53,6 @@ const Editor = () => {
   const [showGrid, setShowGrid] = useState(true);
   const [historySteps, setHistorySteps] = useState<any[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
-  const [isPanelDragging, setIsPanelDragging] = useState(false);
   const [isAIGenerating, setIsAIGenerating] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiAnalysisPanelOpen, setAIAnalysisPanelOpen] = useState(false);
@@ -130,16 +128,52 @@ const Editor = () => {
       const x = (e.clientX - rect.left - viewPosition.x) / (zoomLevel / 100);
       const y = (e.clientY - rect.top - viewPosition.y) / (zoomLevel / 100);
 
-      const newElement = {
-        id: `element-${Date.now()}`,
-        type: currentTool,
-        x,
-        y,
-        width: 120,
-        height: 80,
-        label: `New ${currentTool}`,
-        provider: "AWS"
-      };
+      let newElement;
+      if (currentTool === "region") {
+        newElement = {
+          id: `element-${Date.now()}`,
+          type: currentTool,
+          x,
+          y,
+          width: 320,
+          height: 240,
+          label: "Region",
+          provider: "AWS"
+        };
+      } else if (currentTool === "vpc") {
+        newElement = {
+          id: `element-${Date.now()}`,
+          type: currentTool,
+          x,
+          y,
+          width: 280,
+          height: 200,
+          label: "VPC",
+          provider: "AWS"
+        };
+      } else if (currentTool === "subnet") {
+        newElement = {
+          id: `element-${Date.now()}`,
+          type: currentTool,
+          x,
+          y,
+          width: 200,
+          height: 160,
+          label: "Subnet",
+          provider: "AWS"
+        };
+      } else {
+        newElement = {
+          id: `element-${Date.now()}`,
+          type: currentTool,
+          x,
+          y,
+          width: 120,
+          height: 80,
+          label: `New ${currentTool}`,
+          provider: "AWS"
+        };
+      }
 
       setCanvasElements([...canvasElements, newElement]);
       setCurrentTool("select"); // Reset to select tool after placement
@@ -251,6 +285,10 @@ const Editor = () => {
     });
   };
 
+  const handleBackToDashboard = () => {
+    navigate("/dashboard");
+  };
+
   const handleAIGenerate = () => {
     if (!aiPrompt.trim()) {
       toast({
@@ -264,38 +302,87 @@ const Editor = () => {
     setIsAIGenerating(true);
     
     setTimeout(() => {
-      const newElements = [
-        {
-          id: `element-${Date.now()}`,
-          type: "compute",
-          x: 200,
-          y: 150,
-          width: 120,
-          height: 80,
-          label: "EC2 Instance",
-          provider: "AWS"
-        },
-        {
-          id: `element-${Date.now() + 1}`,
-          type: "database",
-          x: 400,
-          y: 150,
-          width: 120,
-          height: 80,
-          label: "RDS Database",
-          provider: "AWS"
-        },
-        {
-          id: `element-${Date.now() + 2}`,
-          type: "storage",
-          x: 300,
-          y: 300,
-          width: 120,
-          height: 80,
-          label: "S3 Bucket",
-          provider: "AWS"
-        }
-      ];
+      // This is a simplified example - in a real app, you'd call an API
+      const region = {
+        id: `element-${Date.now()}`,
+        type: "region",
+        x: 100,
+        y: 100,
+        width: 600,
+        height: 500,
+        label: "AWS Region",
+        provider: "AWS"
+      };
+      
+      const vpc = {
+        id: `element-${Date.now() + 1}`,
+        type: "vpc",
+        x: 150,
+        y: 150,
+        width: 500,
+        height: 400,
+        label: "VPC",
+        provider: "AWS"
+      };
+      
+      const publicSubnet = {
+        id: `element-${Date.now() + 2}`,
+        type: "subnet",
+        x: 200,
+        y: 200,
+        width: 180,
+        height: 300,
+        label: "Public Subnet",
+        provider: "AWS"
+      };
+      
+      const privateSubnet = {
+        id: `element-${Date.now() + 3}`,
+        type: "subnet",
+        x: 420,
+        y: 200,
+        width: 180,
+        height: 300,
+        label: "Private Subnet",
+        provider: "AWS"
+      };
+      
+      const ec2 = {
+        id: `element-${Date.now() + 4}`,
+        type: "compute",
+        x: 240,
+        y: 250,
+        width: 100,
+        height: 70,
+        label: "EC2 Instance",
+        provider: "AWS",
+        issues: [{ type: 'performance', severity: 'high' }]
+      };
+      
+      const rds = {
+        id: `element-${Date.now() + 5}`,
+        type: "database",
+        x: 460,
+        y: 250,
+        width: 100,
+        height: 70,
+        label: "RDS Database",
+        provider: "AWS",
+        optimizations: [{ type: 'cost', savings: '$120/month' }]
+      };
+      
+      const s3 = {
+        id: `element-${Date.now() + 6}`,
+        type: "storage",
+        x: 460,
+        y: 370,
+        width: 100,
+        height: 70,
+        label: "S3 Bucket",
+        provider: "AWS"
+      };
+      
+      const newElements = [region, vpc, publicSubnet, privateSubnet, ec2, rds, s3];
       
       setCanvasElements([...canvasElements, ...newElements]);
       setIsAIGenerating(false);
@@ -303,6 +390,7 @@ const Editor = () => {
       toast({
         title: "Architecture generated",
         description: "AI has created a diagram based on your description.",
+        className: "bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-800 border-blue-200",
       });
     }, 2000);
   };
@@ -336,41 +424,39 @@ const Editor = () => {
   };
 
   const cloudComponents = [
+    { type: "region", label: "Region", provider: "AWS", icon: <Grid className="h-6 w-6" /> },
+    { type: "vpc", label: "VPC", provider: "AWS", icon: <Square className="h-6 w-6" /> },
+    { type: "subnet", label: "Subnet", provider: "AWS", icon: <Circle className="h-6 w-6" /> },
     { type: "compute", label: "EC2", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
     { type: "storage", label: "S3", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
     { type: "function", label: "Lambda", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
-    { type: "database", label: "RDS", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
-    { type: "database", label: "DynamoDB", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
+    { type: "database", label: "RDS", provider: "AWS", icon: <Database className="h-6 w-6" /> },
+    { type: "database", label: "DynamoDB", provider: "AWS", icon: <Database className="h-6 w-6" /> },
     { type: "container", label: "ECS", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
     { type: "compute", label: "VM", provider: "Azure", icon: <Zap className="h-6 w-6" /> },
     { type: "storage", label: "Blob Storage", provider: "Azure", icon: <Zap className="h-6 w-6" /> },
     { type: "function", label: "Functions", provider: "Azure", icon: <Zap className="h-6 w-6" /> },
-    { type: "database", label: "SQL Database", provider: "Azure", icon: <Zap className="h-6 w-6" /> },
+    { type: "database", label: "SQL Database", provider: "Azure", icon: <Database className="h-6 w-6" /> },
     { type: "service", label: "App Service", provider: "Azure", icon: <Zap className="h-6 w-6" /> },
-    { type: "database", label: "CosmosDB", provider: "Azure", icon: <Zap className="h-6 w-6" /> },
+    { type: "database", label: "CosmosDB", provider: "Azure", icon: <Database className="h-6 w-6" /> },
     { type: "compute", label: "Compute", provider: "GCP", icon: <Grid className="h-6 w-6" /> },
     { type: "storage", label: "Cloud Storage", provider: "GCP", icon: <Grid className="h-6 w-6" /> },
     { type: "container", label: "Cloud Run", provider: "GCP", icon: <Grid className="h-6 w-6" /> },
-    { type: "database", label: "BigQuery", provider: "GCP", icon: <Grid className="h-6 w-6" /> },
+    { type: "database", label: "BigQuery", provider: "GCP", icon: <Database className="h-6 w-6" /> },
     { type: "container", label: "Kubernetes", provider: "GCP", icon: <Grid className="h-6 w-6" /> },
     { type: "messaging", label: "Pub/Sub", provider: "GCP", icon: <Grid className="h-6 w-6" /> }
   ];
 
   return (
-    <div className="h-screen flex flex-col bg-gray-100">
-      <div className="bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-between shadow-sm">
-        <div className="flex items-center space-x-4">
-          <Button variant="ghost" size="sm" asChild className="text-gray-500 hover:bg-gray-100">
-            <a href="/dashboard">
-              <ChevronLeft className="h-4 w-4 mr-1" /> Back
-            </a>
-          </Button>
-          <div className="h-6 w-px bg-gray-200"></div>
+    <div className="h-screen flex flex-col bg-gray-50 overflow-hidden">
+      {/* Top Bar - Minimal Design */}
+      <div className="bg-white border-b border-gray-200 px-4 py-2.5 flex items-center justify-between shadow-sm z-10">
+        <div className="flex items-center">
           <div className="flex items-center">
             <Input
               value={diagramName}
               onChange={(e) => setDiagramName(e.target.value)}
-              className="border-0 focus-visible:ring-1 focus-visible:ring-blue-500 text-lg font-medium px-2 max-w-[240px]"
+              className="border-0 focus-visible:ring-1 focus-visible:ring-blue-500 text-lg font-medium px-2 max-w-[300px]"
             />
             <Tooltip>
               <TooltipTrigger asChild>
@@ -387,24 +473,14 @@ const Editor = () => {
           </Badge>
         </div>
 
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center border rounded-full bg-gray-50 h-9">
-            <Button variant="ghost" size="icon" onClick={handleZoomOut} className="px-2 rounded-l-full h-full">
-              <ZoomOut className="h-4 w-4" />
-            </Button>
-            <span className="text-sm px-2 w-16 text-center">{zoomLevel}%</span>
-            <Button variant="ghost" size="icon" onClick={handleZoomIn} className="px-2 rounded-r-full h-full">
-              <ZoomIn className="h-4 w-4" />
-            </Button>
-          </div>
-
-          <div className="flex bg-gray-50 rounded-full border h-9">
+        <div className="flex items-center space-x-2">
+          <div className="flex bg-gray-50 rounded-lg border h-9">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className={cn("rounded-l-full h-full", 
+                  className={cn("rounded-l-lg h-full", 
                     historyIndex <= 0 ? "opacity-50 cursor-not-allowed" : "")}
                   onClick={handleUndo}
                   disabled={historyIndex <= 0}
@@ -420,7 +496,7 @@ const Editor = () => {
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className={cn("rounded-r-full h-full", 
+                  className={cn("rounded-r-lg h-full", 
                     historyIndex >= historySteps.length - 1 ? "opacity-50 cursor-not-allowed" : "")}
                   onClick={handleRedo}
                   disabled={historyIndex >= historySteps.length - 1}
@@ -431,35 +507,10 @@ const Editor = () => {
               <TooltipContent>Redo (Ctrl+Y)</TooltipContent>
             </Tooltip>
           </div>
-
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="h-9 rounded-full border"
-            onClick={() => setShowGrid(!showGrid)}
-          >
-            {showGrid ? <Eye className="h-4 w-4 mr-2" /> : <EyeOff className="h-4 w-4 mr-2" />}
-            Grid
-          </Button>
           
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="h-9 rounded-full border px-3 flex items-center gap-1.5"
-                onClick={() => setAIAnalysisPanelOpen(true)}
-              >
-                <AlertTriangle className="h-4 w-4 text-amber-500" />
-                <span className="font-medium">3</span> <span className="text-gray-500">Issues</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>View AI-detected issues</TooltipContent>
-          </Tooltip>
-          
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 border">
+              <Button variant="ghost" size="icon" className="rounded-lg h-9 w-9 border">
                 <Share className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
@@ -468,7 +519,7 @@ const Editor = () => {
           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 border">
+              <Button variant="ghost" size="icon" className="rounded-lg h-9 w-9 border">
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -486,7 +537,7 @@ const Editor = () => {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button onClick={handleSave} className="h-9 rounded-full px-5">
+          <Button onClick={handleSave} className="h-9 rounded-lg px-5">
             <Save className="h-4 w-4 mr-2" /> Save
           </Button>
         </div>
@@ -502,6 +553,7 @@ const Editor = () => {
           </div>
         )}
 
+        {/* Left Panel - Components Library */}
         <div 
           className={cn(
             "bg-white border-r border-gray-200 transition-all duration-300 ease-in-out z-20",
@@ -541,6 +593,28 @@ const Editor = () => {
                   <ScrollArea className="h-[calc(100%-3rem)]">
                     <div className="space-y-6 pr-4">
                       <div>
+                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Structure Elements</h3>
+                        <div className="grid grid-cols-3 gap-2 mb-4">
+                          <ComponentsPanelItem 
+                            icon={<Grid className="h-5 w-5" />} 
+                            label="Region" 
+                            active={currentTool === "region"}
+                            onClick={() => setCurrentTool("region")}
+                          />
+                          <ComponentsPanelItem 
+                            icon={<Square className="h-5 w-5" />} 
+                            label="VPC" 
+                            active={currentTool === "vpc"}
+                            onClick={() => setCurrentTool("vpc")}
+                          />
+                          <ComponentsPanelItem 
+                            icon={<Circle className="h-5 w-5" />} 
+                            label="Subnet" 
+                            active={currentTool === "subnet"}
+                            onClick={() => setCurrentTool("subnet")}
+                          />
+                        </div>
+
                         <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Drawing Tools</h3>
                         <div className="grid grid-cols-4 gap-2">
                           <ComponentsPanelItem 
@@ -556,40 +630,16 @@ const Editor = () => {
                             onClick={() => setCurrentTool("hand")}
                           />
                           <ComponentsPanelItem 
-                            icon={<Square className="h-5 w-5" />} 
-                            label="Square" 
-                            active={currentTool === "square"}
-                            onClick={() => setCurrentTool("square")}
-                          />
-                          <ComponentsPanelItem 
-                            icon={<Circle className="h-5 w-5" />} 
-                            label="Circle" 
-                            active={currentTool === "circle"}
-                            onClick={() => setCurrentTool("circle")}
-                          />
-                          <ComponentsPanelItem 
-                            icon={<CornerDownRight className="h-5 w-5" />} 
-                            label="Arrow" 
-                            active={currentTool === "arrow"}
-                            onClick={() => setCurrentTool("arrow")}
-                          />
-                          <ComponentsPanelItem 
                             icon={<Type className="h-5 w-5" />} 
                             label="Text" 
                             active={currentTool === "text"}
                             onClick={() => setCurrentTool("text")}
                           />
                           <ComponentsPanelItem 
-                            icon={<Image className="h-5 w-5" />} 
-                            label="Image" 
-                            active={currentTool === "image"}
-                            onClick={() => setCurrentTool("image")}
-                          />
-                          <ComponentsPanelItem 
-                            icon={<LayoutGrid className="h-5 w-5" />} 
-                            label="Group" 
-                            active={currentTool === "group"}
-                            onClick={() => setCurrentTool("group")}
+                            icon={<CornerDownRight className="h-5 w-5" />} 
+                            label="Arrow" 
+                            active={currentTool === "arrow"}
+                            onClick={() => setCurrentTool("arrow")}
                           />
                         </div>
                       </div>
@@ -619,7 +669,7 @@ const Editor = () => {
                 </TabsContent>
 
                 <TabsContent value="ai" className="flex-1 overflow-auto p-4">
-                  <Card className="p-4 border border-gray-200">
+                  <div className="bg-white p-4 border border-gray-200 rounded-xl shadow-sm">
                     <h3 className="font-medium mb-2 text-gray-900">Generate with AI</h3>
                     <p className="text-sm text-gray-500 mb-4">
                       Describe your architecture and let AI generate a diagram for you
@@ -647,30 +697,37 @@ const Editor = () => {
                           </>
                         ) : (
                           <>
-                            <Play className="h-4 w-4 mr-2" /> Generate Diagram
+                            Generate Diagram
                           </>
                         )}
                       </Button>
                     </div>
                     
                     <div className="mt-4">
-                      <h4 className="text-xs font-medium text-gray-500 mb-2">RECENT PROMPTS</h4>
+                      <h4 className="text-xs font-medium text-gray-500 mb-2">EXAMPLE PROMPTS</h4>
                       <div className="space-y-2">
-                        <div className="text-sm p-2 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors">
-                          Serverless data pipeline with Lambda and S3
+                        <div 
+                          className="text-sm p-2 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors"
+                          onClick={() => setAiPrompt("Create a three-tier web application with load balancer, web servers, and RDS database")}
+                        >
+                          Three-tier web application with load balancer
                         </div>
-                        <div className="text-sm p-2 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors">
-                          Microservices with Kubernetes and API Gateway
+                        <div 
+                          className="text-sm p-2 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors"
+                          onClick={() => setAiPrompt("Serverless data pipeline with Lambda, S3, and DynamoDB")}
+                        >
+                          Serverless data pipeline with Lambda and S3
                         </div>
                       </div>
                     </div>
-                  </Card>
+                  </div>
                 </TabsContent>
               </Tabs>
             </div>
           )}
         </div>
 
+        {/* Main Canvas Area */}
         <div className="flex-1 flex flex-col overflow-hidden">
           <EditorCanvas
             canvasRef={canvasRef}
@@ -708,6 +765,8 @@ const Editor = () => {
             setMiniMapVisible={setMiniMapVisible}
             showGrid={showGrid}
             setShowGrid={setShowGrid}
+            onAIAnalyzeClick={() => setAIAnalysisPanelOpen(true)}
+            onBackToDashboard={handleBackToDashboard}
           />
         </div>
 
@@ -720,6 +779,7 @@ const Editor = () => {
           </div>
         )}
 
+        {/* Right Panel - Properties */}
         <div 
           className={cn(
             "bg-white border-l border-gray-200 transition-all duration-300 ease-in-out z-20",

@@ -1,9 +1,27 @@
 
 import React from 'react';
-import { Square, Circle, CloudLightning, Zap, Grid, Save, CornerDownRight, Database, AlertTriangle, Check } from 'lucide-react';
+import {
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  Panel,
+  useNodesState,
+  useEdgesState,
+  addEdge,
+  Node,
+  Edge,
+  Connection
+} from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+
+// Custom node types
+import CloudServiceNode from './nodes/CloudServiceNode';
+import RegionNode from './nodes/RegionNode';
+import VPCNode from './nodes/VPCNode';
+import SubnetNode from './nodes/SubnetNode';
 
 interface EditorCanvasProps {
   canvasRef: React.RefObject<HTMLDivElement>;
@@ -21,174 +39,141 @@ interface EditorCanvasProps {
   showGrid: boolean;
 }
 
+const nodeTypes = {
+  cloudService: CloudServiceNode,
+  region: RegionNode,
+  vpc: VPCNode,
+  subnet: SubnetNode,
+};
+
 const EditorCanvas = ({
   canvasRef,
-  handleCanvasMouseDown,
-  handleCanvasMouseMove,
-  handleCanvasMouseUp,
-  handleCanvasClick,
   handleDragOver,
   handleDrop,
-  handleElementClick,
   canvasElements,
-  viewPosition,
-  zoomLevel,
-  selectedElement,
-  showGrid
+  showGrid,
+  zoomLevel
 }: EditorCanvasProps) => {
   
-  // Function to render element icons based on type
-  const renderElementIcon = (element: any) => {
-    const iconProps = {
-      className: "h-8 w-8 mb-1",
-      strokeWidth: 1.5
-    };
-
-    switch (element.type) {
-      case "square": return <Square {...iconProps} />;
-      case "circle": return <Circle {...iconProps} />;
-      case "database": return <Database {...iconProps} />;
-      case "compute": return <CloudLightning {...iconProps} />;
-      case "storage": return <Save {...iconProps} />;
-      case "function": return <Zap {...iconProps} />;
-      case "container": return <Grid {...iconProps} />;
-      case "service": return <Grid {...iconProps} />;
-      case "messaging": return <CornerDownRight {...iconProps} />;
-      default: return null;
+  // Transform canvas elements to ReactFlow nodes and edges
+  const initialNodes: Node[] = canvasElements.map((element) => ({
+    id: element.id,
+    type: mapElementTypeToNodeType(element.type),
+    position: { x: element.x, y: element.y },
+    data: {
+      label: element.label,
+      provider: element.provider,
+      type: element.type,
+      issues: element.issues || [],
+      optimizations: element.optimizations || [],
+    },
+    style: {
+      width: element.width,
+      height: element.height,
+    },
+  }));
+  
+  // Generate edges if relationships exist in the data
+  const initialEdges: Edge[] = [];
+  
+  // Setup ReactFlow states
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  
+  // Handle connections
+  const onConnect = React.useCallback(
+    (params: Connection) => setEdges((eds) => addEdge(params, eds)),
+    [setEdges]
+  );
+  
+  // Map application element types to ReactFlow node types
+  function mapElementTypeToNodeType(type: string): string {
+    switch (type) {
+      case 'database':
+      case 'compute':
+      case 'storage':
+      case 'function':
+      case 'messaging':
+      case 'container':
+      case 'service':
+        return 'cloudService';
+      case 'square':
+        return 'vpc';
+      case 'circle':
+        return 'subnet';
+      default:
+        return 'cloudService';
     }
-  };
-
+  }
+  
   return (
-    <div 
+    <div
       className={cn(
-        "flex-1 relative overflow-hidden transition-colors duration-300",
-        showGrid 
-          ? "bg-white bg-[radial-gradient(#e0e0e0_1px,transparent_1px)] [background-size:20px_20px]" 
-          : "bg-white"
+        "h-full w-full overflow-hidden",
+        showGrid ? "bg-[rgba(250,250,253,0.8)]" : "bg-white"
       )}
-      onMouseDown={handleCanvasMouseDown}
-      onMouseMove={handleCanvasMouseMove}
-      onMouseUp={handleCanvasMouseUp}
-      onMouseLeave={handleCanvasMouseUp}
-      onClick={handleCanvasClick}
+      ref={canvasRef}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
-      ref={canvasRef}
     >
-      {/* Canvas Elements */}
-      <div 
-        className="absolute transform-gpu transition-transform duration-75 ease-out"
-        style={{ 
-          transform: `translate(${viewPosition.x}px, ${viewPosition.y}px)`,
-          transformOrigin: 'center center',
-          scale: zoomLevel / 100,
-        }}
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        onConnect={onConnect}
+        nodeTypes={nodeTypes}
+        fitView
+        snapToGrid={showGrid}
+        defaultZoom={zoomLevel / 100}
+        maxZoom={5}
+        minZoom={0.1}
+        proOptions={{ hideAttribution: true }}
+        className="bg-transparent"
       >
-        {/* Rendered Elements */}
-        {canvasElements.map(element => {
-          const hasIssues = element.issues && element.issues.length > 0;
-          const hasOptimizations = element.optimizations && element.optimizations.length > 0;
-          
-          return (
-            <div 
-              key={element.id}
-              className={cn(
-                "absolute border shadow-sm rounded-md bg-white cursor-move transform transition-all duration-200 ease-in-out",
-                selectedElement?.id === element.id 
-                  ? 'ring-2 ring-blue-500 shadow-md' 
-                  : 'hover:shadow-md hover:ring-1 hover:ring-blue-200 hover:scale-[1.02]'
-              )}
-              style={{
-                left: `${element.x}px`,
-                top: `${element.y}px`,
-                width: `${element.width}px`,
-                height: `${element.height}px`,
-              }}
-              onClick={(e) => handleElementClick(e, element)}
-            >
-              <div className={`w-full h-full flex flex-col items-center justify-center p-2 ${
-                element.provider === 'AWS' ? 'text-orange-500' : 
-                element.provider === 'Azure' ? 'text-blue-500' : 
-                'text-green-500'
-              }`}>
-                {element.type === "text" ? (
-                  <span className="text-black text-center">{element.label}</span>
-                ) : (
-                  <>
-                    {renderElementIcon(element)}
-                    <span className="text-xs text-gray-700 font-medium mt-1">{element.label}</span>
-                  </>
-                )}
-                
-                {/* Optimization indicators */}
-                {(hasIssues || hasOptimizations) && (
-                  <div className="absolute top-1 right-1 flex space-x-1">
-                    {hasIssues && (
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Badge variant="outline" className="h-6 w-6 p-0 flex items-center justify-center bg-red-50 border-red-200">
-                            <AlertTriangle className="h-3.5 w-3.5 text-red-500" />
-                          </Badge>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="bg-white border border-gray-200 text-gray-800">
-                          <p className="text-xs font-medium">Performance issues detected</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    )}
-                    
-                    {hasOptimizations && (
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Badge variant="outline" className="h-6 w-6 p-0 flex items-center justify-center bg-green-50 border-green-200">
-                            <Check className="h-3.5 w-3.5 text-green-500" />
-                          </Badge>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" className="bg-white border border-gray-200 text-gray-800">
-                          <p className="text-xs font-medium">Optimization suggestions available</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    )}
-                  </div>
-                )}
-                
-                {selectedElement?.id === element.id && (
-                  <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 flex gap-1 bg-white shadow-md rounded-md px-1.5 py-1 border border-gray-100 animate-fade-in z-10">
-                    <button className="p-1 rounded-md hover:bg-gray-100">
-                      <Square className="h-3 w-3 text-gray-500" />
-                    </button>
-                    <button className="p-1 rounded-md hover:bg-gray-100">
-                      <Circle className="h-3 w-3 text-gray-500" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
+        {showGrid && <Background gap={20} color="#e0e0e0" variant="dots" />}
         
-        {/* Empty Canvas State */}
         {canvasElements.length === 0 && (
-          <div className="flex items-center justify-center h-screen w-screen">
-            <div className="bg-white rounded-xl shadow-lg p-8 max-w-md text-center border border-gray-100">
+          <Panel position="center" className="pointer-events-none">
+            <div className="bg-white rounded-xl shadow-lg p-8 max-w-md text-center border border-gray-100 pointer-events-auto">
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-full p-4 inline-flex mb-4">
-                <CloudLightning className="h-8 w-8 text-blue-500" />
+                <div className="h-8 w-8 text-blue-500 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.479m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0z" />
+                  </svg>
+                </div>
               </div>
               <h2 className="text-xl font-medium mb-2">Start Building Your Architecture</h2>
               <p className="text-gray-500 mb-6">
-                Drag and drop cloud components from the left panel or use the drawing tools
+                Drag and drop cloud components from the left panel to create your cloud architecture
               </p>
               <div className="flex flex-col md:flex-row justify-center gap-4">
                 <button className="px-4 py-2 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors flex items-center justify-center">
-                  <Grid className="h-4 w-4 mr-2" /> Use Template
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2" />
+                    <path d="M3 9h18" />
+                    <path d="M9 21V9" />
+                  </svg>
+                  Use Template
                 </button>
                 <button className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 transition-colors flex items-center justify-center">
-                  <Zap className="h-4 w-4 mr-2" /> Generate with AI
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 2v10.3a5 5 0 0 1-3.16-1.87" />
+                    <path d="M8.38 13.72A9.8 9.8 0 0 1 12 13a9.5 9.5 0 0 1 5 1.42" />
+                    <path d="M22 20v-8h-8" />
+                    <path d="M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                    <path d="M22 14.5a7 7 0 0 0-11.7-4.8" />
+                    <path d="M8.4 16.6a7 7 0 0 0 5.5 3.9" />
+                    <path d="M6.8 12.5A7 7 0 0 0 5 17.5" />
+                    <path d="M10.5 7.5A7 7 0 0 0 2 6a7 7 0 0 0 3 13" />
+                  </svg>
+                  Generate with AI
                 </button>
               </div>
             </div>
-          </div>
+          </Panel>
         )}
-      </div>
+      </ReactFlow>
     </div>
   );
 };
