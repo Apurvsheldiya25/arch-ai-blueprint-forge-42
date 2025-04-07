@@ -133,10 +133,10 @@ const EditorCanvas = ({
         proOptions={{ hideAttribution: true }}
         className="bg-transparent"
       >
-        {showGrid && <Background gap={20} color="#e0e0e0" variant={BackgroundVariant.DOTS} />}
+        {showGrid && <Background gap={20} color="#e0e0e0" variant={BackgroundVariant.Dots} />}
         
         {canvasElements.length === 0 && (
-          <Panel position={PanelPosition.CENTER} className="pointer-events-none">
+          <Panel position="center" className="pointer-events-none">
             <div className="bg-white rounded-xl shadow-lg p-8 max-w-md text-center border border-gray-100 pointer-events-auto">
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-full p-4 inline-flex mb-4">
                 <div className="h-8 w-8 text-blue-500 flex items-center justify-center">
