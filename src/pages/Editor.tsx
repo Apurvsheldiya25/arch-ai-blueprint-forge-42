@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -56,7 +55,6 @@ const Editor = () => {
   const [isAIGenerating, setIsAIGenerating] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   
-  // Track history for undo/redo operations
   useEffect(() => {
     if (canvasElements.length > 0 && (historySteps.length === 0 || JSON.stringify(canvasElements) !== JSON.stringify(historySteps[historyIndex]))) {
       const newHistory = historyIndex >= 0 
@@ -261,7 +259,6 @@ const Editor = () => {
     
     setIsAIGenerating(true);
     
-    // Simulate AI generation
     setTimeout(() => {
       const newElements = [
         {
@@ -329,7 +326,6 @@ const Editor = () => {
 
   return (
     <div className="h-screen flex flex-col bg-gray-100">
-      {/* Top Navigation */}
       <div className="bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-between shadow-sm">
         <div className="flex items-center space-x-4">
           <Button variant="ghost" size="sm" asChild className="text-gray-500 hover:bg-gray-100">
@@ -444,9 +440,7 @@ const Editor = () => {
         </div>
       </div>
 
-      {/* Main Editor Area */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar Toggle */}
         {leftPanelCollapsed && (
           <div
             className="absolute top-1/2 left-2 z-10 transform -translate-y-1/2 bg-white rounded-full shadow-lg cursor-pointer hover:shadow-md transition-shadow"
@@ -456,7 +450,6 @@ const Editor = () => {
           </div>
         )}
 
-        {/* Left Sidebar - Component Library */}
         <div 
           className={cn(
             "bg-white border-r border-gray-200 transition-all duration-300 ease-in-out",
@@ -495,7 +488,6 @@ const Editor = () => {
                   
                   <ScrollArea className="h-[calc(100%-3rem)]">
                     <div className="space-y-6 pr-4">
-                      {/* Drawing Tools */}
                       <div>
                         <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Drawing Tools</h3>
                         <div className="grid grid-cols-4 gap-2">
@@ -621,7 +613,6 @@ const Editor = () => {
           )}
         </div>
 
-        {/* Canvas Area */}
         <div className="flex-1 flex flex-col overflow-hidden">
           <EditorCanvas
             canvasRef={canvasRef}
@@ -639,7 +630,6 @@ const Editor = () => {
             showGrid={showGrid}
           />
           
-          {/* Minimap */}
           {miniMapVisible && (
             <MiniMap
               canvasElements={canvasElements}
@@ -650,7 +640,6 @@ const Editor = () => {
             />
           )}
           
-          {/* Canvas Controls */}
           <CanvasControls
             currentTool={currentTool}
             setCurrentTool={setCurrentTool}
@@ -659,10 +648,11 @@ const Editor = () => {
             handleZoomOut={handleZoomOut}
             miniMapVisible={miniMapVisible}
             setMiniMapVisible={setMiniMapVisible}
+            showGrid={showGrid}
+            setShowGrid={setShowGrid}
           />
         </div>
 
-        {/* Right Sidebar Toggle */}
         {rightPanelCollapsed && (
           <div
             className="absolute top-1/2 right-2 z-10 transform -translate-y-1/2 bg-white rounded-full shadow-lg cursor-pointer hover:shadow-md transition-shadow"
@@ -672,7 +662,6 @@ const Editor = () => {
           </div>
         )}
 
-        {/* Right Sidebar - Properties Panel */}
         <div 
           className={cn(
             "bg-white border-l border-gray-200 transition-all duration-300 ease-in-out",
