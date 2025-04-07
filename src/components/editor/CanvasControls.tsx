@@ -2,7 +2,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Move, Hand, ZoomIn, ZoomOut, Maximize, Grid3X3, Layers, Play, Download, Magic, Share } from 'lucide-react';
+import { Move, Hand, ZoomIn, ZoomOut, Maximize, Grid3X3, Layers, Play, Download, Sparkles, Share } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 
@@ -187,7 +187,7 @@ const CanvasControls = ({
               variant="ghost" 
               className="rounded-full flex items-center px-3 h-8 bg-gradient-to-r from-blue-500 to-indigo-500 text-white hover:from-blue-600 hover:to-indigo-600"
             >
-              <Magic className="h-3.5 w-3.5 mr-2" />
+              <Sparkles className="h-3.5 w-3.5 mr-2" />
               <span className="text-xs font-medium">AI Analyze</span>
             </Button>
           </TooltipTrigger>
