@@ -1,8 +1,7 @@
-
 import React from 'react';
 import { 
   Copy, Trash2, Edit, Lock, Unlock, ZoomIn, ArrowRight, 
-  CornerDownRight, List, Palette, layers
+  CornerDownRight, List, Palette, Layers
 } from 'lucide-react';
 import {
   ContextMenu,
@@ -185,7 +184,7 @@ const CanvasContextMenu = ({
         <ContextMenuSeparator />
         
         <ContextMenuItem onClick={onSelectAll} className="cursor-pointer">
-          <layers className="h-4 w-4 mr-2" />
+          <Layers className="h-4 w-4 mr-2" />
           <span>Select All</span>
         </ContextMenuItem>
         
