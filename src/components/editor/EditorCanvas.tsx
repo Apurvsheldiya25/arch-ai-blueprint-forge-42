@@ -13,7 +13,6 @@ import {
   Edge,
   Connection,
   BackgroundVariant,
-  PanelPosition,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import './editor-flow.css';
@@ -141,7 +140,7 @@ const EditorCanvas = ({
         {showGrid && <Background gap={20} color="#e0e0e0" variant={BackgroundVariant.Dots} />}
         
         {canvasElements.length === 0 && (
-          <Panel position={PanelPosition.Center} className="pointer-events-none h-full w-full flex items-center justify-center">
+          <Panel position="center" className="pointer-events-none h-full w-full flex items-center justify-center">
             <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-8 max-w-md text-center border border-gray-100 pointer-events-auto">
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-full p-5 inline-block mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-blue-500" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">

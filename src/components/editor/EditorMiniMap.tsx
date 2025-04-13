@@ -26,14 +26,14 @@ const EditorMiniMap = ({
   const [view, setView] = useState<'map' | 'elements'>('map');
   
   // Group elements by type
-  const groupedElements = canvasElements.reduce((acc, element) => {
+  const groupedElements = canvasElements.reduce<Record<string, any[]>>((acc, element) => {
     const type = element.type || 'other';
     if (!acc[type]) {
       acc[type] = [];
     }
     acc[type].push(element);
     return acc;
-  }, {} as Record<string, any[]>);
+  }, {});
   
   return (
     <div 
