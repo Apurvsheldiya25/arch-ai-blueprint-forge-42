@@ -13,8 +13,10 @@ import {
   Edge,
   Connection,
   BackgroundVariant,
+  PanelPosition,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import './editor-flow.css';
 
 import { cn } from '@/lib/utils';
 
@@ -99,9 +101,13 @@ const EditorCanvas = ({
       case 'service':
         return 'cloudService';
       case 'square':
+      case 'vpc':
         return 'vpc';
       case 'circle':
+      case 'subnet':
         return 'subnet';
+      case 'region':
+        return 'region';
       default:
         return 'cloudService';
     }
@@ -135,38 +141,39 @@ const EditorCanvas = ({
         {showGrid && <Background gap={20} color="#e0e0e0" variant={BackgroundVariant.Dots} />}
         
         {canvasElements.length === 0 && (
-          <Panel position="top-center" className="pointer-events-none h-full w-full flex items-center justify-center">
-            <div className="bg-white rounded-xl shadow-lg p-8 max-w-md text-center border border-gray-100 pointer-events-auto">
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-full p-4 inline-flex mb-4">
-                <div className="h-8 w-8 text-blue-500 flex items-center justify-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.479m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0z" />
-                  </svg>
-                </div>
+          <Panel position="center-center" className="pointer-events-none h-full w-full flex items-center justify-center">
+            <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-8 max-w-md text-center border border-gray-100 pointer-events-auto">
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-full p-5 inline-block mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-blue-500" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <rect width="7" height="7" x="3" y="3" rx="1" />
+                  <rect width="7" height="7" x="14" y="3" rx="1" />
+                  <rect width="7" height="7" x="14" y="14" rx="1" />
+                  <rect width="7" height="7" x="3" y="14" rx="1" />
+                </svg>
               </div>
               <h2 className="text-xl font-medium mb-2">Start Building Your Architecture</h2>
               <p className="text-gray-500 mb-6">
                 Drag and drop cloud components from the left panel to create your cloud architecture
               </p>
-              <div className="flex flex-col md:flex-row justify-center gap-4">
-                <button className="px-4 py-2 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors flex items-center justify-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <div className="flex flex-col sm:flex-row justify-center gap-4">
+                <button className="px-4 py-2 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors flex items-center justify-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect width="18" height="18" x="3" y="3" rx="2" />
                     <path d="M3 9h18" />
                     <path d="M9 21V9" />
                   </svg>
                   Use Template
                 </button>
-                <button className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 transition-colors flex items-center justify-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 2v10.3a5 5 0 0 1-3.16-1.87" />
-                    <path d="M8.38 13.72A9.8 9.8 0 0 1 12 13a9.5 9.5 0 0 1 5 1.42" />
-                    <path d="M22 20v-8h-8" />
-                    <path d="M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
-                    <path d="M22 14.5a7 7 0 0 0-11.7-4.8" />
-                    <path d="M8.4 16.6a7 7 0 0 0 5.5 3.9" />
-                    <path d="M6.8 12.5A7 7 0 0 0 5 17.5" />
-                    <path d="M10.5 7.5A7 7 0 0 0 2 6a7 7 0 0 0 3 13" />
+                <button className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 transition-colors flex items-center justify-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6.5 15.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"></path>
+                    <path d="M17.5 15.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"></path>
+                    <path d="M6.5 13.5c0-1.5 2.5-2.5 4-3"></path>
+                    <path d="M17.5 13.5c0-1.5-2.5-2.5-4-3"></path>
+                    <path d="M9 6.5a2 2 0 1 1 3 1.77"></path>
+                    <path d="M12 11.5V9"></path>
+                    <path d="m8 9 2 2"></path>
+                    <path d="m14 9-2 2"></path>
                   </svg>
                   Generate with AI
                 </button>
@@ -178,7 +185,7 @@ const EditorCanvas = ({
         <Controls 
           position="bottom-right"
           showInteractive={false}
-          className="m-4 bg-white shadow-md border border-gray-200 rounded-lg"
+          className="m-4 bg-white shadow-md border border-gray-200 rounded-lg hidden"
         />
         
         <MiniMap 

@@ -2,11 +2,13 @@
 import React from 'react';
 import { 
   Plus, Minus, Maximize, Grid3x3, Download, Share, 
-  RotateCcw, RotateCw, Brain, Map, Lock, Unlock
+  RotateCcw, RotateCw, Brain, Map, Lock, Unlock,
+  ZoomIn, ZoomOut, Undo, Redo, Layers, Save
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 interface CanvasToolbarProps {
   onZoomIn: () => void;
@@ -48,9 +50,9 @@ const CanvasToolbar = ({
   zoomLevel
 }: CanvasToolbarProps) => {
   return (
-    <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-10 bg-white rounded-lg shadow-lg border border-gray-200 flex items-center p-1">
-      <div className="flex items-center divide-x divide-gray-200">
-        <div className="px-1 flex items-center">
+    <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-10 flex items-center">
+      <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-gray-200 flex items-center p-1.5">
+        <div className="flex items-center">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button 
@@ -60,10 +62,10 @@ const CanvasToolbar = ({
                 disabled={!canUndo}
                 className={cn("h-8 w-8 rounded-md", !canUndo && "opacity-50")}
               >
-                <RotateCcw className="h-4 w-4" />
+                <Undo className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Undo</TooltipContent>
+            <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
           </Tooltip>
           
           <Tooltip>
@@ -75,14 +77,14 @@ const CanvasToolbar = ({
                 disabled={!canRedo}
                 className={cn("h-8 w-8 rounded-md", !canRedo && "opacity-50")}
               >
-                <RotateCw className="h-4 w-4" />
+                <Redo className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Redo</TooltipContent>
+            <TooltipContent>Redo (Ctrl+Y)</TooltipContent>
           </Tooltip>
-        </div>
-        
-        <div className="px-1 flex items-center">
+          
+          <Separator orientation="vertical" className="h-6 mx-1.5" />
+          
           <Tooltip>
             <TooltipTrigger asChild>
               <Button 
@@ -91,13 +93,15 @@ const CanvasToolbar = ({
                 onClick={onZoomOut}
                 className="h-8 w-8 rounded-md"
               >
-                <Minus className="h-4 w-4" />
+                <ZoomOut className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Zoom Out</TooltipContent>
           </Tooltip>
           
-          <span className="mx-1 text-xs font-medium text-gray-500">{zoomLevel}%</span>
+          <div className="w-14 text-center">
+            <span className="text-xs font-medium">{zoomLevel}%</span>
+          </div>
           
           <Tooltip>
             <TooltipTrigger asChild>
@@ -107,7 +111,7 @@ const CanvasToolbar = ({
                 onClick={onZoomIn}
                 className="h-8 w-8 rounded-md"
               >
-                <Plus className="h-4 w-4" />
+                <ZoomIn className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Zoom In</TooltipContent>
@@ -126,9 +130,9 @@ const CanvasToolbar = ({
             </TooltipTrigger>
             <TooltipContent>Reset View</TooltipContent>
           </Tooltip>
-        </div>
-        
-        <div className="px-1 flex items-center">
+          
+          <Separator orientation="vertical" className="h-6 mx-1.5" />
+          
           <Tooltip>
             <TooltipTrigger asChild>
               <Button 
@@ -170,9 +174,9 @@ const CanvasToolbar = ({
             </TooltipTrigger>
             <TooltipContent>{isLocked ? "Unlock Canvas" : "Lock Canvas"}</TooltipContent>
           </Tooltip>
-        </div>
-        
-        <div className="px-1 flex items-center">
+          
+          <Separator orientation="vertical" className="h-6 mx-1.5" />
+          
           <Tooltip>
             <TooltipTrigger asChild>
               <Button 
@@ -201,24 +205,15 @@ const CanvasToolbar = ({
             <TooltipContent>Share</TooltipContent>
           </Tooltip>
         </div>
-        
-        <div className="px-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={onAIAnalysis}
-                className="h-8 rounded-md bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-600 hover:from-blue-100 hover:to-indigo-100"
-              >
-                <Brain className="h-4 w-4 mr-1" />
-                <span>AI Analyze</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>AI Architecture Analysis</TooltipContent>
-          </Tooltip>
-        </div>
       </div>
+      
+      <Button 
+        onClick={onAIAnalysis}
+        className="ml-3 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md hover:shadow-lg transition-all rounded-xl"
+      >
+        <Brain className="h-4 w-4 mr-2" />
+        <span>AI Analyze</span>
+      </Button>
     </div>
   );
 };

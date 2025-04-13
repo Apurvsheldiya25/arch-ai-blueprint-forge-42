@@ -20,7 +20,7 @@
   border-radius: 2px;
 }
 
-.react-flow__handle.connecting,
+.react-flow__handle.connectionindicator:hover,
 .react-flow__handle:hover {
   opacity: 1;
 }
@@ -63,23 +63,26 @@
 /* Custom Node Styles */
 .vpc-node {
   border: 2px dashed #81c995;
-  background-color: rgba(236, 253, 240, 0.2);
+  background-color: rgba(236, 253, 240, 0.25);
   min-width: 180px;
   min-height: 150px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
 .region-node {
   border: 2px dashed #93c5fd;
-  background-color: rgba(235, 245, 255, 0.2);
+  background-color: rgba(235, 245, 255, 0.25);
   min-width: 200px;
   min-height: 200px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
 .subnet-node {
   border: 2px dashed #c4b5fd;
-  background-color: rgba(237, 233, 254, 0.2);
+  background-color: rgba(237, 233, 254, 0.25);
   min-width: 150px;
   min-height: 120px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
 .cloud-service-node {
@@ -214,38 +217,51 @@
   animation: dashdraw 0.5s linear infinite;
 }
 
-/* Empty canvas state styling */
-.canvas-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  width: 100%;
-  color: #6b7280;
-  text-align: center;
-  padding: 2rem;
+/* Enhanced node styling */
+.react-flow__node {
+  transition: all 0.2s ease-in-out;
 }
 
-.canvas-placeholder-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-  color: #d1d5db;
+.react-flow__node:hover {
+  filter: brightness(0.97);
 }
 
-.canvas-placeholder-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  color: #374151;
+.react-flow__node.selected {
+  filter: brightness(1);
+  box-shadow: 0 0 0 2px #3b82f6, 0 4px 10px rgba(59, 130, 246, 0.2);
 }
 
-.canvas-placeholder-description {
-  max-width: 400px;
-  margin-bottom: 1.5rem;
+/* Improved edges */
+.react-flow__edge-path {
+  stroke: #b0b0b0;
+  stroke-width: 1.5;
+  transition: stroke 0.2s, stroke-width 0.2s;
 }
 
-.canvas-placeholder-actions {
-  display: flex;
-  gap: 0.75rem;
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: #64748b;
+  stroke-width: 2;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #3b82f6;
+  stroke-width: 2;
+}
+
+/* Handle styling */
+.react-flow__handle {
+  width: 8px;
+  height: 8px;
+  background-color: white;
+  border: 2px solid #cbd5e1;
+}
+
+.react-flow__handle:hover {
+  background-color: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+/* Panel elements */
+.react-flow__panel.react-flow__attribution {
+  display: none;
 }

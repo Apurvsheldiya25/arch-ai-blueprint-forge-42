@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Search, Grid, Database, Server, HardDrive, Layers } from 'lucide-react';
+import { ChevronLeft, Search, Grid, Database, Server, HardDrive, Layers, Package, Cpu, MessageSquare, MessageCircle, Sparkles } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
@@ -27,7 +27,7 @@ const LeftSidebar = ({
   const [searchTerm, setSearchTerm] = useState('');
 
   // Cloud component definitions
-  const cloudComponents = [
+  const awsComponents = [
     { type: "region", label: "Region", provider: "AWS", icon: <Grid className="h-6 w-6" />, category: "Infrastructure" },
     { type: "vpc", label: "VPC", provider: "AWS", icon: <Grid className="h-6 w-6" />, category: "Infrastructure" },
     { type: "subnet", label: "Subnet", provider: "AWS", icon: <Grid className="h-6 w-6" />, category: "Infrastructure" },
@@ -61,7 +61,7 @@ const LeftSidebar = ({
       {!collapsed && (
         <div className="h-full flex flex-col">
           <div className="flex justify-between items-center px-4 py-3 border-b border-gray-100">
-            <h2 className="font-semibold text-sm text-gray-700">Components Library</h2>
+            <h2 className="font-semibold text-sm text-gray-700">Components</h2>
             <Button 
               variant="ghost" 
               size="icon" 
@@ -94,55 +94,57 @@ const LeftSidebar = ({
               </div>
               
               <ScrollArea className="h-[calc(100%-3rem)]">
-                <div className="space-y-6 pr-4">
+                <div className="space-y-6 pr-4 pb-6">
                   <div>
-                    <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Structure Elements</h3>
-                    <div className="grid grid-cols-3 gap-2 mb-4">
-                      <ComponentsPanelItem 
-                        icon={<Grid className="h-5 w-5" />} 
-                        label="Region" 
-                        active={currentTool === "region"}
-                        onClick={() => setCurrentTool("region")}
-                      />
-                      <ComponentsPanelItem 
-                        icon={<Grid className="h-5 w-5" />} 
-                        label="VPC" 
-                        active={currentTool === "vpc"}
-                        onClick={() => setCurrentTool("vpc")}
-                      />
-                      <ComponentsPanelItem 
-                        icon={<Grid className="h-5 w-5" />} 
-                        label="Subnet" 
-                        active={currentTool === "subnet"}
-                        onClick={() => setCurrentTool("subnet")}
-                      />
-                    </div>
-
                     <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Drawing Tools</h3>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-4 gap-2 mb-4">
                       <ComponentsPanelItem 
-                        icon={<Grid className="h-5 w-5" />} 
+                        icon={<Cursor className="h-5 w-5" />} 
                         label="Select" 
                         active={currentTool === "select"}
                         onClick={() => setCurrentTool("select")}
                       />
                       <ComponentsPanelItem 
-                        icon={<Grid className="h-5 w-5" />} 
+                        icon={<Hand className="h-5 w-5" />} 
                         label="Pan" 
                         active={currentTool === "hand"}
                         onClick={() => setCurrentTool("hand")}
                       />
                       <ComponentsPanelItem 
-                        icon={<Grid className="h-5 w-5" />} 
+                        icon={<Type className="h-5 w-5" />} 
                         label="Text" 
                         active={currentTool === "text"}
                         onClick={() => setCurrentTool("text")}
                       />
                       <ComponentsPanelItem 
-                        icon={<Grid className="h-5 w-5" />} 
-                        label="Arrow" 
+                        icon={<ArrowUpRight className="h-5 w-5" />} 
+                        label="Line" 
                         active={currentTool === "arrow"}
                         onClick={() => setCurrentTool("arrow")}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Structure Elements</h3>
+                    <div className="grid grid-cols-3 gap-2 mb-4">
+                      <ComponentsPanelItem 
+                        icon={<LayoutGrid className="h-5 w-5" />} 
+                        label="Region" 
+                        active={currentTool === "region"}
+                        onClick={() => setCurrentTool("region")}
+                      />
+                      <ComponentsPanelItem 
+                        icon={<Square className="h-5 w-5" />} 
+                        label="VPC" 
+                        active={currentTool === "vpc"}
+                        onClick={() => setCurrentTool("vpc")}
+                      />
+                      <ComponentsPanelItem 
+                        icon={<LayoutTemplate className="h-5 w-5" />} 
+                        label="Subnet" 
+                        active={currentTool === "subnet"}
+                        onClick={() => setCurrentTool("subnet")}
                       />
                     </div>
                   </div>
@@ -150,7 +152,7 @@ const LeftSidebar = ({
                   <ComponentsPanel
                     title="AWS"
                     color="orange"
-                    components={cloudComponents}
+                    components={awsComponents}
                     onDragStart={onDragStart}
                     searchTerm={searchTerm}
                   />
@@ -175,31 +177,61 @@ const LeftSidebar = ({
             </TabsContent>
 
             <TabsContent value="ai" className="flex-1 overflow-auto p-4">
-              <div className="bg-white p-4 border border-gray-200 rounded-xl shadow-sm">
-                <h3 className="font-medium mb-2 text-gray-900">Generate with AI</h3>
-                <p className="text-sm text-gray-500 mb-4">
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-100 mb-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="p-2 bg-blue-500 rounded-lg">
+                    <Sparkles className="h-4 w-4 text-white" />
+                  </div>
+                  <h3 className="font-medium text-blue-700">Generate with AI</h3>
+                </div>
+                <p className="text-sm text-blue-800 mb-3">
                   Describe your architecture and let AI generate a diagram for you
                 </p>
                 <textarea 
-                  className="w-full p-3 border border-gray-300 rounded-lg h-40 focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm" 
+                  className="w-full p-3 border border-blue-200 rounded-lg h-40 focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white/80" 
                   placeholder="Describe your architecture (e.g., 'Create a highly available web application with load balancer, 2 EC2 instances, and an RDS database')"
                 ></textarea>
                 <div className="mt-4">
-                  <Button className="w-full" size="sm">
+                  <Button className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
+                    <Sparkles className="h-4 w-4 mr-2" />
                     Generate Diagram
                   </Button>
                 </div>
                 
-                <div className="mt-4">
-                  <h4 className="text-xs font-medium text-gray-500 mb-2">EXAMPLE PROMPTS</h4>
+                <div className="mt-6">
+                  <h4 className="text-xs font-semibold text-blue-700 mb-2">EXAMPLE PROMPTS</h4>
                   <div className="space-y-2">
-                    <div className="text-sm p-2 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors">
+                    <div className="text-sm p-2.5 bg-white/70 rounded-lg hover:bg-white cursor-pointer transition-colors border border-blue-100">
                       Three-tier web application with load balancer
                     </div>
-                    <div className="text-sm p-2 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors">
+                    <div className="text-sm p-2.5 bg-white/70 rounded-lg hover:bg-white cursor-pointer transition-colors border border-blue-100">
                       Serverless data pipeline with Lambda and S3
                     </div>
+                    <div className="text-sm p-2.5 bg-white/70 rounded-lg hover:bg-white cursor-pointer transition-colors border border-blue-100">
+                      Multi-region disaster recovery setup
+                    </div>
                   </div>
+                </div>
+              </div>
+              
+              <div className="bg-white border border-gray-200 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="p-2 bg-gray-100 rounded-lg">
+                    <MessageCircle className="h-4 w-4 text-gray-600" />
+                  </div>
+                  <h3 className="font-medium text-gray-700">Arch AI Assistant</h3>
+                </div>
+                <div className="p-3 bg-gray-50 rounded-lg mb-3 text-sm text-gray-600">
+                  Ask me anything about cloud architectures
+                </div>
+                <div className="relative">
+                  <Input 
+                    placeholder="Ask a question..."
+                    className="pr-10"
+                  />
+                  <Button variant="ghost" size="icon" className="absolute right-0 top-0 h-full text-gray-400">
+                    <MessageSquare className="h-4 w-4" />
+                  </Button>
                 </div>
               </div>
             </TabsContent>
@@ -209,5 +241,64 @@ const LeftSidebar = ({
     </div>
   );
 };
+
+// Custom icons for the toolbar
+const Cursor = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="m4 4 16 16" />
+    <path d="M9 4V1" />
+    <path d="M4 9H1" />
+    <path d="M11 4h10v10" />
+    <path d="m4 20 5-5" />
+    <path d="m20 4-5 5" />
+  </svg>
+);
+
+const Hand = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0" />
+    <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2" />
+    <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8" />
+    <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+  </svg>
+);
+
+const Type = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <polyline points="4 7 4 4 20 4 20 7" />
+    <line x1="9" x2="15" y1="20" y2="20" />
+    <line x1="12" x2="12" y1="4" y2="20" />
+  </svg>
+);
+
+const ArrowUpRight = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M7 17l10-10" />
+    <path d="M8 7h9v9" />
+  </svg>
+);
+
+const LayoutGrid = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <rect width="7" height="7" x="3" y="3" rx="1" />
+    <rect width="7" height="7" x="14" y="3" rx="1" />
+    <rect width="7" height="7" x="14" y="14" rx="1" />
+    <rect width="7" height="7" x="3" y="14" rx="1" />
+  </svg>
+);
+
+const Square = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <rect width="18" height="18" x="3" y="3" rx="2" />
+  </svg>
+);
+
+const LayoutTemplate = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <rect width="18" height="7" x="3" y="3" rx="1" />
+    <rect width="9" height="7" x="3" y="14" rx="1" />
+    <rect width="5" height="7" x="16" y="14" rx="1" />
+  </svg>
+);
 
 export default LeftSidebar;
