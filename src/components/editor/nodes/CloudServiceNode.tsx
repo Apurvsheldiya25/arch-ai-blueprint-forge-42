@@ -1,12 +1,20 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Handle, Position } from '@xyflow/react';
 import { 
-  Square, Circle, CloudLightning, Save, 
-  CornerDownRight, Zap, Grid, AlertTriangle, Check, Database 
+  Database, CloudLightning, Save, 
+  CornerDownRight, Zap, Grid, AlertTriangle, Check, 
+  MoreHorizontal, Copy, Trash2, Lock
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger,
+  DropdownMenuSeparator
+} from "@/components/ui/dropdown-menu";
 import { cn } from '@/lib/utils';
 
 interface CloudServiceNodeProps {
@@ -21,6 +29,8 @@ interface CloudServiceNodeProps {
 }
 
 const CloudServiceNode = ({ data, selected }: CloudServiceNodeProps) => {
+  const [showActions, setShowActions] = useState(false);
+  
   const renderIcon = () => {
     const iconProps = { className: "h-8 w-8 mb-1", strokeWidth: 1.5 };
     
@@ -32,23 +42,60 @@ const CloudServiceNode = ({ data, selected }: CloudServiceNodeProps) => {
       case "container": return <Grid {...iconProps} />;
       case "service": return <Grid {...iconProps} />;
       case "messaging": return <CornerDownRight {...iconProps} />;
-      case "square": return <Square {...iconProps} />;
-      case "circle": return <Circle {...iconProps} />;
       default: return <CloudLightning {...iconProps} />;
     }
   };
+  
+  const providerColor = 
+    data.provider === 'AWS' ? 'text-orange-500 group-hover:text-orange-600' : 
+    data.provider === 'Azure' ? 'text-blue-500 group-hover:text-blue-600' : 
+    'text-green-500 group-hover:text-green-600';
   
   const hasIssues = data.issues && data.issues.length > 0;
   const hasOptimizations = data.optimizations && data.optimizations.length > 0;
   
   return (
-    <div className={cn(
-      "px-2 py-3 rounded-lg border bg-white shadow-sm flex flex-col items-center justify-center",
-      selected ? "ring-2 ring-blue-500" : "hover:shadow-md ring-1 ring-transparent hover:ring-blue-200",
-      data.provider === 'AWS' ? 'text-orange-500' : 
-      data.provider === 'Azure' ? 'text-blue-500' : 
-      'text-green-500'
-    )}>
+    <div 
+      className={cn(
+        "group px-2 py-3 rounded-lg border bg-white shadow-sm flex flex-col items-center justify-center relative",
+        "hover:shadow-md transition-all duration-200",
+        selected ? "ring-2 ring-blue-500" : "hover:border-blue-200",
+        providerColor
+      )}
+      onMouseEnter={() => setShowActions(true)}
+      onMouseLeave={() => setShowActions(false)}
+    >
+      {/* Service label tooltip */}
+      <div className="node-tooltip">{data.label}</div>
+      
+      {/* Actions menu */}
+      {showActions && (
+        <div className="absolute top-0 right-0 z-10 m-1">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="h-5 w-5 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+                <MoreHorizontal className="h-3 w-3 text-gray-500" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-40 text-xs" align="end">
+              <DropdownMenuItem className="cursor-pointer flex items-center gap-2">
+                <Copy className="h-3.5 w-3.5" />
+                Duplicate
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer flex items-center gap-2">
+                <Lock className="h-3.5 w-3.5" />
+                Lock Position
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="cursor-pointer text-red-500 flex items-center gap-2">
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      )}
+      
       {/* Top handle */}
       <Handle 
         type="target" 
@@ -60,9 +107,17 @@ const CloudServiceNode = ({ data, selected }: CloudServiceNodeProps) => {
       {renderIcon()}
       <span className="text-xs font-medium mt-1 text-gray-700">{data.label}</span>
       
+      {/* Provider badge */}
+      <Badge 
+        variant="outline" 
+        className="mt-2 text-[10px] px-2 py-0.5 font-normal"
+      >
+        {data.provider}
+      </Badge>
+      
       {/* Optimization indicators */}
       {(hasIssues || hasOptimizations) && (
-        <div className="absolute top-1 right-1 flex space-x-1">
+        <div className="absolute top-1 left-1 flex space-x-1">
           {hasIssues && (
             <Tooltip>
               <TooltipTrigger asChild>
