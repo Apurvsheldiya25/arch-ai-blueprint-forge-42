@@ -7,6 +7,7 @@
   font-size: 12px;
   padding: 2px;
   text-align: center;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .react-flow__node.selected {
@@ -90,7 +91,7 @@
   align-items: center;
   justify-content: center;
   padding: 8px;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .cloud-service-node:hover {
@@ -111,4 +112,140 @@
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Provider-specific styling for nodes */
+.aws-node {
+  border-color: #FF9900;
+}
+
+.aws-node:hover {
+  background-color: rgba(255, 153, 0, 0.05);
+}
+
+.azure-node {
+  border-color: #0078D7;
+}
+
+.azure-node:hover {
+  background-color: rgba(0, 120, 215, 0.05);
+}
+
+.gcp-node {
+  border-color: #4285F4;
+}
+
+.gcp-node:hover {
+  background-color: rgba(66, 133, 244, 0.05);
+}
+
+/* Node elements with warnings or optimizations */
+.node-with-warning {
+  position: relative;
+}
+
+.node-with-warning::after {
+  content: "⚠️";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #FFAB00;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.node-with-optimization {
+  position: relative;
+}
+
+.node-with-optimization::after {
+  content: "✓";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #36B37E;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Controls styling */
+.react-flow__controls {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background-color: white;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 6px;
+  width: 24px;
+  height: 24px;
+  transition: background-color 0.2s ease;
+}
+
+.react-flow__controls-button:hover {
+  background-color: #f3f4f6;
+}
+
+/* Better connection visualization */
+.react-flow__edge.connecting .react-flow__edge-path {
+  stroke: #3b82f6;
+  stroke-dasharray: 5;
+  animation: dashdraw 0.5s linear infinite;
+}
+
+.react-flow__connectionline {
+  stroke: #3b82f6;
+  stroke-width: 2;
+  stroke-dasharray: 5;
+  animation: dashdraw 0.5s linear infinite;
+}
+
+/* Empty canvas state styling */
+.canvas-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  color: #6b7280;
+  text-align: center;
+  padding: 2rem;
+}
+
+.canvas-placeholder-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  color: #d1d5db;
+}
+
+.canvas-placeholder-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #374151;
+}
+
+.canvas-placeholder-description {
+  max-width: 400px;
+  margin-bottom: 1.5rem;
+}
+
+.canvas-placeholder-actions {
+  display: flex;
+  gap: 0.75rem;
 }

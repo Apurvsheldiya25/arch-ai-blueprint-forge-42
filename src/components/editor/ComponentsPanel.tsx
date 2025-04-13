@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { ArrowUp, ArrowDown, Search } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, Grid, Database, Server, HardDrive } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -90,7 +90,7 @@ const ComponentsPanel = ({
           className="h-6 text-xs px-2"
           onClick={() => setIsExpanded(!isExpanded)}
         >
-          {isExpanded ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+          {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
         </Button>
       </div>
       
