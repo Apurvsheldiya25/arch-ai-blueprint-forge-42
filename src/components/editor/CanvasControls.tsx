@@ -2,9 +2,15 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Move, Hand, ZoomIn, ZoomOut, Maximize, Grid3X3, Layers, Download, Sparkles, Share, ArrowLeft } from 'lucide-react';
+import { 
+  Move, Hand, ZoomIn, ZoomOut, Maximize, Grid3X3, Layers, Download, 
+  Sparkles, Share, ArrowLeft, RefreshCcw, RotateCw, Save, 
+  ChevronLeft, ChevronRight, Undo, Redo, ChevronsUp, ChevronsDown,
+  FileJson, FileCode, FileImage, Github, Copy, Trash2, Lock, Unlock
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface CanvasControlsProps {
   currentTool: string;
@@ -18,6 +24,14 @@ interface CanvasControlsProps {
   setShowGrid: (show: boolean) => void;
   onAIAnalyzeClick?: () => void;
   onBackToDashboard?: () => void;
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  onSave?: () => void;
+  onExport?: () => void;
+  isLocked?: boolean;
+  toggleLock?: () => void;
 }
 
 const CanvasControls = ({
@@ -31,7 +45,15 @@ const CanvasControls = ({
   showGrid,
   setShowGrid,
   onAIAnalyzeClick,
-  onBackToDashboard
+  onBackToDashboard,
+  onUndo,
+  onRedo,
+  canUndo = false,
+  canRedo = false,
+  onSave,
+  onExport,
+  isLocked = false,
+  toggleLock
 }: CanvasControlsProps) => {
   return (
     <>
@@ -50,6 +72,146 @@ const CanvasControls = ({
           </TooltipTrigger>
           <TooltipContent>Return to dashboard</TooltipContent>
         </Tooltip>
+      </div>
+      
+      {/* Top Canvas Controls */}
+      <div className="fixed top-6 left-1/2 transform -translate-x-1/2 bg-white border border-gray-200 rounded-xl shadow-md flex items-center z-10 p-1">
+        <div className="flex items-center space-x-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className={cn(
+                  "rounded-lg h-9 w-9 text-gray-700",
+                  !canUndo && "opacity-50 cursor-not-allowed"
+                )}
+                onClick={onUndo}
+                disabled={!canUndo}
+              >
+                <Undo className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
+          </Tooltip>
+          
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className={cn(
+                  "rounded-lg h-9 w-9 text-gray-700",
+                  !canRedo && "opacity-50 cursor-not-allowed"
+                )}
+                onClick={onRedo}
+                disabled={!canRedo}
+              >
+                <Redo className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Redo (Ctrl+Y)</TooltipContent>
+          </Tooltip>
+        </div>
+        
+        <Separator orientation="vertical" className="mx-1 h-6" />
+        
+        <div className="flex items-center space-x-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="rounded-lg h-9 w-9 text-gray-700"
+                onClick={onSave}
+              >
+                <Save className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Save (Ctrl+S)</TooltipContent>
+          </Tooltip>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="rounded-lg h-9 w-9 text-gray-700"
+              >
+                <Download className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52 rounded-lg">
+              <DropdownMenuItem className="cursor-pointer">
+                <FileImage className="h-4 w-4 mr-2" /> Export as PNG
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer">
+                <FileJson className="h-4 w-4 mr-2" /> Export as JSON
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="cursor-pointer">
+                <Github className="h-4 w-4 mr-2" /> Export as Terraform
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer">
+                <FileCode className="h-4 w-4 mr-2" /> Export as CloudFormation
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="rounded-lg h-9 w-9 text-gray-700"
+                onClick={toggleLock}
+              >
+                {isLocked ? (
+                  <Lock className="h-4 w-4" />
+                ) : (
+                  <Unlock className="h-4 w-4" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{isLocked ? 'Unlock Canvas' : 'Lock Canvas'}</TooltipContent>
+          </Tooltip>
+        </div>
+        
+        <Separator orientation="vertical" className="mx-1 h-6" />
+        
+        <div className="flex items-center space-x-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="rounded-lg h-9 w-9 text-gray-700"
+                onClick={() => {
+                  /* Logic to fit view to all elements */
+                }}
+              >
+                <Maximize className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Fit to View (Ctrl+0)</TooltipContent>
+          </Tooltip>
+          
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="rounded-lg h-9 w-9 text-gray-700"
+                onClick={() => {
+                  /* Logic to reset view to center */
+                }}
+              >
+                <RefreshCcw className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Reset View</TooltipContent>
+          </Tooltip>
+        </div>
       </div>
       
       {/* Canvas Controls Panel */}
@@ -197,6 +359,7 @@ const CanvasControls = ({
                 variant="ghost"
                 size="icon" 
                 className="rounded-lg h-9 w-9 m-1"
+                onClick={onExport}
               >
                 <Download className="h-4 w-4" />
               </Button>

@@ -13,7 +13,6 @@ import {
   Edge,
   Connection,
   BackgroundVariant,
-  PanelPosition
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 
@@ -175,6 +174,28 @@ const EditorCanvas = ({
             </div>
           </Panel>
         )}
+        
+        <Controls 
+          position="bottom-right"
+          showInteractive={false}
+          className="m-4 bg-white shadow-md border border-gray-200 rounded-lg"
+        />
+        
+        <MiniMap 
+          nodeStrokeWidth={3}
+          zoomable
+          pannable
+          position="bottom-left"
+          className="m-4 border border-gray-200 rounded-lg overflow-hidden"
+          nodeColor={(node) => {
+            switch (node.type) {
+              case 'cloudService': return '#3b82f6';
+              case 'vpc': return '#10b981';
+              case 'subnet': return '#6366f1';
+              default: return '#94a3b8';
+            }
+          }}
+        />
       </ReactFlow>
     </div>
   );

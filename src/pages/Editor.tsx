@@ -2,43 +2,30 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { 
-  Save, Settings, Undo, Redo, ZoomIn, ZoomOut, ChevronLeft, 
-  MoreVertical, Share, Download, Upload, Github, Grid, 
-  CloudLightning, Zap, Move, Square, Circle, CornerDownRight,
-  Type, Image, Hand, Copy, Layers, Trash2, Search,
-  PanelLeft, Eye, EyeOff, Sidebar, Check, Database
-} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
-import { Toggle } from "@/components/ui/toggle";
-import { ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import EditorCanvas from "@/components/editor/EditorCanvas";
-import ComponentsPanelItem from "@/components/editor/ComponentsPanelItem";
-import ElementProperties from "@/components/editor/ElementProperties";
-import ComponentsPanel from "@/components/editor/ComponentsPanel";
+import { Check, Database, ChevronLeft, Search, Grid, Image } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
+
+// Editor Components
+import EditorWorkspace from "@/components/editor/EditorWorkspace";
 import CanvasControls from "@/components/editor/CanvasControls";
 import MiniMap from "@/components/editor/MiniMap";
+import ComponentsPanel from "@/components/editor/ComponentsPanel";
+import ComponentsPanelItem from "@/components/editor/ComponentsPanelItem";
+import ElementProperties from "@/components/editor/ElementProperties";
 import AIAnalysisPanel from "@/components/editor/AIAnalysisPanel"; 
-import { cn } from "@/lib/utils";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuSeparator, 
-  DropdownMenuTrigger 
-} from "@/components/ui/dropdown-menu";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AIAssistPanel from "@/components/editor/AIAssistPanel";
 
 const Editor = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [zoomLevel, setZoomLevel] = useState(100);
-  const [diagramName, setDiagramName] = useState(id === "new" ? "New Diagram" : `Cloud Architecture #${id}`);
+  const [diagramName, setDiagramName] = useState(id === "new" ? "New Architecture" : `Cloud Architecture #${id}`);
   const { toast } = useToast();
   const [currentTool, setCurrentTool] = useState("select");
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -48,6 +35,7 @@ const Editor = () => {
   const [viewPosition, setViewPosition] = useState({ x: 0, y: 0 });
   const [selectedElement, setSelectedElement] = useState<any>(null);
   const [miniMapVisible, setMiniMapVisible] = useState(true);
+  const [miniMapExpanded, setMiniMapExpanded] = useState(false);
   const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false);
   const [rightPanelCollapsed, setRightPanelCollapsed] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
@@ -56,7 +44,11 @@ const Editor = () => {
   const [isAIGenerating, setIsAIGenerating] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiAnalysisPanelOpen, setAIAnalysisPanelOpen] = useState(false);
+  const [aiAssistPanelOpen, setAIAssistPanelOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isCanvasLocked, setIsCanvasLocked] = useState(false);
   
+  // Track history for undo/redo
   useEffect(() => {
     if (canvasElements.length > 0 && (historySteps.length === 0 || JSON.stringify(canvasElements) !== JSON.stringify(historySteps[historyIndex]))) {
       const newHistory = historyIndex >= 0 
@@ -65,46 +57,50 @@ const Editor = () => {
       setHistorySteps(newHistory);
       setHistoryIndex(newHistory.length - 1);
     }
-  }, [canvasElements]);
+  }, [canvasElements, historyIndex, historySteps]);
 
-  const handleZoomIn = () => {
+  // Zoom handlers
+  const handleZoomIn = useCallback(() => {
     setZoomLevel(prev => Math.min(prev + 10, 200));
-  };
+  }, []);
   
-  const handleZoomOut = () => {
+  const handleZoomOut = useCallback(() => {
     setZoomLevel(prev => Math.max(prev - 10, 50));
-  };
+  }, []);
 
-  const handleSave = () => {
+  // Save handler
+  const handleSave = useCallback(() => {
     toast({
       title: "Diagram saved",
       description: "Your architecture diagram has been saved successfully.",
       className: "bg-gradient-to-r from-green-50 to-emerald-50 text-green-800 border-green-200",
     });
-  };
+  }, [toast]);
 
-  const handleUndo = () => {
+  // History handlers
+  const handleUndo = useCallback(() => {
     if (historyIndex > 0) {
       setHistoryIndex(historyIndex - 1);
       setCanvasElements([...historySteps[historyIndex - 1]]);
     }
-  };
+  }, [historyIndex, historySteps]);
 
-  const handleRedo = () => {
+  const handleRedo = useCallback(() => {
     if (historyIndex < historySteps.length - 1) {
       setHistoryIndex(historyIndex + 1);
       setCanvasElements([...historySteps[historyIndex + 1]]);
     }
-  };
+  }, [historyIndex, historySteps]);
 
-  const handleCanvasMouseDown = (e: React.MouseEvent) => {
+  // Canvas interaction handlers
+  const handleCanvasMouseDown = useCallback((e: React.MouseEvent) => {
     if (currentTool === "hand" && canvasRef.current) {
       setIsDragging(true);
       setStartPoint({ x: e.clientX, y: e.clientY });
     }
-  };
+  }, [currentTool]);
 
-  const handleCanvasMouseMove = (e: React.MouseEvent) => {
+  const handleCanvasMouseMove = useCallback((e: React.MouseEvent) => {
     if (isDragging && currentTool === "hand") {
       const dx = e.clientX - startPoint.x;
       const dy = e.clientY - startPoint.y;
@@ -116,13 +112,15 @@ const Editor = () => {
       
       setStartPoint({ x: e.clientX, y: e.clientY });
     }
-  };
+  }, [isDragging, currentTool, startPoint]);
 
-  const handleCanvasMouseUp = () => {
+  const handleCanvasMouseUp = useCallback(() => {
     setIsDragging(false);
-  };
+  }, []);
 
-  const handleCanvasClick = (e: React.MouseEvent) => {
+  const handleCanvasClick = useCallback((e: React.MouseEvent) => {
+    if (isCanvasLocked) return;
+    
     if (currentTool !== "select" && currentTool !== "hand" && canvasRef.current) {
       const rect = canvasRef.current.getBoundingClientRect();
       const x = (e.clientX - rect.left - viewPosition.x) / (zoomLevel / 100);
@@ -183,62 +181,83 @@ const Editor = () => {
         description: `Added a new ${currentTool} element to your diagram.`,
       });
     }
-  };
+  }, [canvasElements, currentTool, isCanvasLocked, toast, viewPosition.x, viewPosition.y, zoomLevel]);
 
-  const handleDragStart = (e: React.DragEvent, item: any) => {
+  // Drag and drop handlers
+  const handleDragStart = useCallback((e: React.DragEvent, item: any) => {
+    if (isCanvasLocked) return;
+    
     e.dataTransfer.setData("application/json", JSON.stringify({
       type: item.type,
       provider: item.provider,
       label: item.label
     }));
     e.dataTransfer.effectAllowed = "copy";
-  };
+  }, [isCanvasLocked]);
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
-    if (canvasRef.current) {
-      const rect = canvasRef.current.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) - viewPosition.x) / (zoomLevel / 100);
-      const y = ((e.clientY - rect.top) - viewPosition.y) / (zoomLevel / 100);
+    
+    if (isCanvasLocked || !canvasRef.current) return;
+    
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) - viewPosition.x) / (zoomLevel / 100);
+    const y = ((e.clientY - rect.top) - viewPosition.y) / (zoomLevel / 100);
+    
+    try {
+      const data = JSON.parse(e.dataTransfer.getData("application/json"));
       
-      try {
-        const data = JSON.parse(e.dataTransfer.getData("application/json"));
-        
-        const newElement = {
-          id: `element-${Date.now()}`,
-          type: data.type,
-          x,
-          y,
-          width: 120,
-          height: 80,
-          label: data.label,
-          provider: data.provider
-        };
-
-        setCanvasElements([...canvasElements, newElement]);
-        
-        toast({
-          title: "Element added",
-          description: `Added ${data.label} to your diagram.`,
-        });
-      } catch (error) {
-        console.error("Failed to parse dragged data", error);
+      let width = 120;
+      let height = 80;
+      
+      if (data.type === 'region') {
+        width = 320;
+        height = 240;
+      } else if (data.type === 'vpc') {
+        width = 280;
+        height = 200;
+      } else if (data.type === 'subnet') {
+        width = 200;
+        height = 160;
       }
-    }
-  };
+      
+      const newElement = {
+        id: `element-${Date.now()}`,
+        type: data.type,
+        x,
+        y,
+        width,
+        height,
+        label: data.label,
+        provider: data.provider
+      };
 
-  const handleDragOver = (e: React.DragEvent) => {
+      setCanvasElements([...canvasElements, newElement]);
+      
+      toast({
+        title: "Element added",
+        description: `Added ${data.label} to your diagram.`,
+      });
+    } catch (error) {
+      console.error("Failed to parse dragged data", error);
+    }
+  }, [canvasElements, isCanvasLocked, toast, viewPosition.x, viewPosition.y, zoomLevel]);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = "copy";
-  };
+  }, []);
 
-  const handleElementClick = (e: React.MouseEvent, element: any) => {
+  // Element selection and modification
+  const handleElementClick = useCallback((e: React.MouseEvent, element: any) => {
+    if (isCanvasLocked) return;
+    
     e.stopPropagation();
     setSelectedElement(element);
-  };
+  }, [isCanvasLocked]);
 
-  const updateSelectedElement = (field: string, value: any) => {
-    if (!selectedElement) return;
+  const updateSelectedElement = useCallback((field: string, value: any) => {
+    if (!selectedElement || isCanvasLocked) return;
     
     setCanvasElements(elements => 
       elements.map(el => 
@@ -249,10 +268,10 @@ const Editor = () => {
     );
     
     setSelectedElement(prev => ({ ...prev, [field]: value }));
-  };
+  }, [selectedElement, isCanvasLocked]);
 
-  const deleteSelectedElement = () => {
-    if (!selectedElement) return;
+  const deleteSelectedElement = useCallback(() => {
+    if (!selectedElement || isCanvasLocked) return;
     
     setCanvasElements(elements => 
       elements.filter(el => el.id !== selectedElement.id)
@@ -264,10 +283,10 @@ const Editor = () => {
       title: "Element deleted",
       description: "The selected element has been removed from your diagram.",
     });
-  };
+  }, [selectedElement, isCanvasLocked, toast]);
 
-  const duplicateSelectedElement = () => {
-    if (!selectedElement) return;
+  const duplicateSelectedElement = useCallback(() => {
+    if (!selectedElement || isCanvasLocked) return;
     
     const newElement = {
       ...selectedElement,
@@ -283,13 +302,15 @@ const Editor = () => {
       title: "Element duplicated",
       description: "A copy of the selected element has been created.",
     });
-  };
+  }, [selectedElement, canvasElements, isCanvasLocked, toast]);
 
-  const handleBackToDashboard = () => {
+  // Navigation
+  const handleBackToDashboard = useCallback(() => {
     navigate("/dashboard");
-  };
+  }, [navigate]);
 
-  const handleAIGenerate = () => {
+  // AI functionality
+  const handleAIGenerate = useCallback(() => {
     if (!aiPrompt.trim()) {
       toast({
         title: "Empty prompt",
@@ -393,9 +414,9 @@ const Editor = () => {
         className: "bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-800 border-blue-200",
       });
     }, 2000);
-  };
+  }, [aiPrompt, canvasElements, toast]);
   
-  const updateElementWithOptimizations = (elementId: string, optimizations: any) => {
+  const updateElementWithOptimizations = useCallback((elementId: string, optimizations: any) => {
     setCanvasElements(elements =>
       elements.map(el => 
         el.id === elementId 
@@ -421,35 +442,47 @@ const Editor = () => {
       description: `The recommended changes have been applied to the element.`,
       className: "bg-gradient-to-r from-green-50 to-emerald-50 text-green-800 border-green-200",
     });
-  };
+  }, [selectedElement, toast]);
 
+  // Cloud component definitions
   const cloudComponents = [
-    { type: "region", label: "Region", provider: "AWS", icon: <Grid className="h-6 w-6" /> },
-    { type: "vpc", label: "VPC", provider: "AWS", icon: <Square className="h-6 w-6" /> },
-    { type: "subnet", label: "Subnet", provider: "AWS", icon: <Circle className="h-6 w-6" /> },
-    { type: "compute", label: "EC2", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
-    { type: "storage", label: "S3", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
-    { type: "function", label: "Lambda", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
-    { type: "database", label: "RDS", provider: "AWS", icon: <Database className="h-6 w-6" /> },
-    { type: "database", label: "DynamoDB", provider: "AWS", icon: <Database className="h-6 w-6" /> },
-    { type: "container", label: "ECS", provider: "AWS", icon: <CloudLightning className="h-6 w-6" /> },
-    { type: "compute", label: "VM", provider: "Azure", icon: <Zap className="h-6 w-6" /> },
-    { type: "storage", label: "Blob Storage", provider: "Azure", icon: <Zap className="h-6 w-6" /> },
-    { type: "function", label: "Functions", provider: "Azure", icon: <Zap className="h-6 w-6" /> },
-    { type: "database", label: "SQL Database", provider: "Azure", icon: <Database className="h-6 w-6" /> },
-    { type: "service", label: "App Service", provider: "Azure", icon: <Zap className="h-6 w-6" /> },
-    { type: "database", label: "CosmosDB", provider: "Azure", icon: <Database className="h-6 w-6" /> },
-    { type: "compute", label: "Compute", provider: "GCP", icon: <Grid className="h-6 w-6" /> },
-    { type: "storage", label: "Cloud Storage", provider: "GCP", icon: <Grid className="h-6 w-6" /> },
-    { type: "container", label: "Cloud Run", provider: "GCP", icon: <Grid className="h-6 w-6" /> },
-    { type: "database", label: "BigQuery", provider: "GCP", icon: <Database className="h-6 w-6" /> },
-    { type: "container", label: "Kubernetes", provider: "GCP", icon: <Grid className="h-6 w-6" /> },
-    { type: "messaging", label: "Pub/Sub", provider: "GCP", icon: <Grid className="h-6 w-6" /> }
+    { type: "region", label: "Region", provider: "AWS", icon: <Grid className="h-6 w-6" />, category: "Infrastructure" },
+    { type: "vpc", label: "VPC", provider: "AWS", icon: <Grid className="h-6 w-6" />, category: "Infrastructure" },
+    { type: "subnet", label: "Subnet", provider: "AWS", icon: <Grid className="h-6 w-6" />, category: "Infrastructure" },
+    { type: "compute", label: "EC2", provider: "AWS", icon: <Grid className="h-6 w-6" />, category: "Compute" },
+    { type: "storage", label: "S3", provider: "AWS", icon: <Grid className="h-6 w-6" />, category: "Storage" },
+    { type: "function", label: "Lambda", provider: "AWS", icon: <Grid className="h-6 w-6" />, category: "Compute" },
+    { type: "database", label: "RDS", provider: "AWS", icon: <Database className="h-6 w-6" />, category: "Database" },
+    { type: "database", label: "DynamoDB", provider: "AWS", icon: <Database className="h-6 w-6" />, category: "Database" },
+    { type: "container", label: "ECS", provider: "AWS", icon: <Grid className="h-6 w-6" />, category: "Compute" },
+    { type: "compute", label: "VM", provider: "Azure", icon: <Grid className="h-6 w-6" />, category: "Compute" },
+    { type: "storage", label: "Blob Storage", provider: "Azure", icon: <Grid className="h-6 w-6" />, category: "Storage" },
+    { type: "function", label: "Functions", provider: "Azure", icon: <Grid className="h-6 w-6" />, category: "Compute" },
+    { type: "database", label: "SQL Database", provider: "Azure", icon: <Database className="h-6 w-6" />, category: "Database" },
+    { type: "service", label: "App Service", provider: "Azure", icon: <Grid className="h-6 w-6" />, category: "Compute" },
+    { type: "database", label: "CosmosDB", provider: "Azure", icon: <Database className="h-6 w-6" />, category: "Database" },
+    { type: "compute", label: "Compute", provider: "GCP", icon: <Grid className="h-6 w-6" />, category: "Compute" },
+    { type: "storage", label: "Cloud Storage", provider: "GCP", icon: <Grid className="h-6 w-6" />, category: "Storage" },
+    { type: "container", label: "Cloud Run", provider: "GCP", icon: <Grid className="h-6 w-6" />, category: "Compute" },
+    { type: "database", label: "BigQuery", provider: "GCP", icon: <Database className="h-6 w-6" />, category: "Database" },
+    { type: "container", label: "Kubernetes", provider: "GCP", icon: <Grid className="h-6 w-6" />, category: "Compute" },
+    { type: "messaging", label: "Pub/Sub", provider: "GCP", icon: <Grid className="h-6 w-6" />, category: "Messaging" }
   ];
+
+  // Toggle canvas lock
+  const toggleCanvasLock = useCallback(() => {
+    setIsCanvasLocked(!isCanvasLocked);
+    toast({
+      title: isCanvasLocked ? "Canvas unlocked" : "Canvas locked",
+      description: isCanvasLocked 
+        ? "You can now edit and modify elements on the canvas." 
+        : "Canvas is now in read-only mode.",
+    });
+  }, [isCanvasLocked, toast]);
 
   return (
     <div className="h-screen flex flex-col bg-gray-50 overflow-hidden">
-      {/* Top Bar - Minimal Design */}
+      {/* Top Bar */}
       <div className="bg-white border-b border-gray-200 px-4 py-2.5 flex items-center justify-between shadow-sm z-10">
         <div className="flex items-center">
           <div className="flex items-center">
@@ -472,84 +505,16 @@ const Editor = () => {
             Autosaving
           </Badge>
         </div>
-
-        <div className="flex items-center space-x-2">
-          <div className="flex bg-gray-50 rounded-lg border h-9">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className={cn("rounded-l-lg h-full", 
-                    historyIndex <= 0 ? "opacity-50 cursor-not-allowed" : "")}
-                  onClick={handleUndo}
-                  disabled={historyIndex <= 0}
-                >
-                  <Undo className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
-            </Tooltip>
-            <Separator orientation="vertical" className="h-5 my-auto" />
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className={cn("rounded-r-lg h-full", 
-                    historyIndex >= historySteps.length - 1 ? "opacity-50 cursor-not-allowed" : "")}
-                  onClick={handleRedo}
-                  disabled={historyIndex >= historySteps.length - 1}
-                >
-                  <Redo className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Redo (Ctrl+Y)</TooltipContent>
-            </Tooltip>
-          </div>
-          
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-lg h-9 w-9 border">
-                <Share className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Share diagram</TooltipContent>
-          </Tooltip>
-          
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-lg h-9 w-9 border">
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52 rounded-xl p-2">
-              <DropdownMenuItem className="rounded-lg cursor-pointer">
-                <Download className="h-4 w-4 mr-2" /> Export as PNG
-              </DropdownMenuItem>
-              <DropdownMenuItem className="rounded-lg cursor-pointer">
-                <Github className="h-4 w-4 mr-2" /> Export as Terraform
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="rounded-lg cursor-pointer">
-                <Settings className="h-4 w-4 mr-2" /> Settings
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Button onClick={handleSave} className="h-9 rounded-lg px-5">
-            <Save className="h-4 w-4 mr-2" /> Save
-          </Button>
-        </div>
       </div>
 
       <div className="flex-1 flex overflow-hidden relative">
+        {/* Left Panel Toggle */}
         {leftPanelCollapsed && (
           <div
             className="absolute top-1/2 left-2 z-10 transform -translate-y-1/2 bg-white rounded-full shadow-lg cursor-pointer hover:shadow-md transition-shadow"
             onClick={() => setLeftPanelCollapsed(false)}
           >
-            <Sidebar className="h-9 w-9 p-2 text-gray-700" />
+            <ChevronLeft className="h-9 w-9 p-2 text-gray-700 transform rotate-180" />
           </div>
         )}
 
@@ -570,7 +535,7 @@ const Editor = () => {
                   onClick={() => setLeftPanelCollapsed(true)} 
                   className="h-6 w-6 rounded-full hover:bg-gray-100"
                 >
-                  <PanelLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-4 w-4" />
                 </Button>
               </div>
               
@@ -586,7 +551,12 @@ const Editor = () => {
                   <div className="mb-4">
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                      <Input placeholder="Search components..." className="pl-10 bg-gray-50 border-gray-200" />
+                      <Input 
+                        placeholder="Search components..." 
+                        className="pl-10 bg-gray-50 border-gray-200"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                      />
                     </div>
                   </div>
                   
@@ -602,13 +572,13 @@ const Editor = () => {
                             onClick={() => setCurrentTool("region")}
                           />
                           <ComponentsPanelItem 
-                            icon={<Square className="h-5 w-5" />} 
+                            icon={<Grid className="h-5 w-5" />} 
                             label="VPC" 
                             active={currentTool === "vpc"}
                             onClick={() => setCurrentTool("vpc")}
                           />
                           <ComponentsPanelItem 
-                            icon={<Circle className="h-5 w-5" />} 
+                            icon={<Grid className="h-5 w-5" />} 
                             label="Subnet" 
                             active={currentTool === "subnet"}
                             onClick={() => setCurrentTool("subnet")}
@@ -618,25 +588,25 @@ const Editor = () => {
                         <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Drawing Tools</h3>
                         <div className="grid grid-cols-4 gap-2">
                           <ComponentsPanelItem 
-                            icon={<Move className="h-5 w-5" />} 
+                            icon={<Grid className="h-5 w-5" />} 
                             label="Select" 
                             active={currentTool === "select"}
                             onClick={() => setCurrentTool("select")}
                           />
                           <ComponentsPanelItem 
-                            icon={<Hand className="h-5 w-5" />} 
+                            icon={<Grid className="h-5 w-5" />} 
                             label="Pan" 
                             active={currentTool === "hand"}
                             onClick={() => setCurrentTool("hand")}
                           />
                           <ComponentsPanelItem 
-                            icon={<Type className="h-5 w-5" />} 
+                            icon={<Grid className="h-5 w-5" />} 
                             label="Text" 
                             active={currentTool === "text"}
                             onClick={() => setCurrentTool("text")}
                           />
                           <ComponentsPanelItem 
-                            icon={<CornerDownRight className="h-5 w-5" />} 
+                            icon={<Grid className="h-5 w-5" />} 
                             label="Arrow" 
                             active={currentTool === "arrow"}
                             onClick={() => setCurrentTool("arrow")}
@@ -649,6 +619,7 @@ const Editor = () => {
                         color="orange"
                         components={cloudComponents.filter(component => component.provider === "AWS")}
                         onDragStart={handleDragStart}
+                        searchTerm={searchTerm}
                       />
 
                       <ComponentsPanel
@@ -656,6 +627,7 @@ const Editor = () => {
                         color="blue"
                         components={cloudComponents.filter(component => component.provider === "Azure")}
                         onDragStart={handleDragStart}
+                        searchTerm={searchTerm}
                       />
 
                       <ComponentsPanel
@@ -663,6 +635,7 @@ const Editor = () => {
                         color="green"
                         components={cloudComponents.filter(component => component.provider === "GCP")}
                         onDragStart={handleDragStart}
+                        searchTerm={searchTerm}
                       />
                     </div>
                   </ScrollArea>
@@ -729,8 +702,12 @@ const Editor = () => {
 
         {/* Main Canvas Area */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <EditorCanvas
-            canvasRef={canvasRef}
+          <EditorWorkspace
+            canvasElements={canvasElements}
+            setCanvasElements={setCanvasElements}
+            selectedElement={selectedElement}
+            setSelectedElement={setSelectedElement}
+            currentTool={currentTool}
             handleCanvasMouseDown={handleCanvasMouseDown}
             handleCanvasMouseMove={handleCanvasMouseMove}
             handleCanvasMouseUp={handleCanvasMouseUp}
@@ -738,11 +715,11 @@ const Editor = () => {
             handleDragOver={handleDragOver}
             handleDrop={handleDrop}
             handleElementClick={handleElementClick}
-            canvasElements={canvasElements}
             viewPosition={viewPosition}
             zoomLevel={zoomLevel}
-            selectedElement={selectedElement}
             showGrid={showGrid}
+            handleZoomIn={handleZoomIn}
+            handleZoomOut={handleZoomOut}
           />
           
           {miniMapVisible && (
@@ -752,6 +729,8 @@ const Editor = () => {
               canvasRef={canvasRef}
               zoomLevel={zoomLevel}
               onClose={() => setMiniMapVisible(false)}
+              expanded={miniMapExpanded}
+              onToggleExpand={() => setMiniMapExpanded(!miniMapExpanded)}
             />
           )}
           
@@ -767,15 +746,23 @@ const Editor = () => {
             setShowGrid={setShowGrid}
             onAIAnalyzeClick={() => setAIAnalysisPanelOpen(true)}
             onBackToDashboard={handleBackToDashboard}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            canUndo={historyIndex > 0}
+            canRedo={historyIndex < historySteps.length - 1}
+            onSave={handleSave}
+            isLocked={isCanvasLocked}
+            toggleLock={toggleCanvasLock}
           />
         </div>
 
+        {/* Right Panel Toggle */}
         {rightPanelCollapsed && (
           <div
             className="absolute top-1/2 right-2 z-10 transform -translate-y-1/2 bg-white rounded-full shadow-lg cursor-pointer hover:shadow-md transition-shadow"
             onClick={() => setRightPanelCollapsed(false)}
           >
-            <Sidebar className="h-9 w-9 p-2 text-gray-700 transform rotate-180" />
+            <ChevronLeft className="h-9 w-9 p-2 text-gray-700" />
           </div>
         )}
 
@@ -798,7 +785,7 @@ const Editor = () => {
                   onClick={() => setRightPanelCollapsed(true)} 
                   className="h-6 w-6 rounded-full hover:bg-gray-100"
                 >
-                  <PanelLeft className="h-4 w-4 transform rotate-180" />
+                  <ChevronLeft className="h-4 w-4 transform rotate-180" />
                 </Button>
               </div>
               
@@ -813,7 +800,7 @@ const Editor = () => {
                 ) : (
                   <div className="text-gray-500 text-sm flex flex-col items-center justify-center h-full">
                     <div className="bg-gray-100 rounded-full p-4 mb-3">
-                      <Square className="h-6 w-6 text-gray-400" />
+                      <Image className="h-6 w-6 text-gray-400" />
                     </div>
                     <p>Select a component to edit its properties</p>
                   </div>
